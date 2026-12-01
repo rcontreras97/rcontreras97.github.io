@@ -1,5 +1,6 @@
 ---
 title: "Preface"
+draft: true
 ---
 
 Sometime in the last ten years, experimentation quietly became one of the most important things a company can do. Microsoft, Google, Amazon, Netflix, Booking, Airbnb, Uber... all of them run experiments at a scale that would have sounded completely crazy twenty years ago. Before a new feature, a new ranking algorithm or even a new button reaches every customer, it usually has to survive an A/B test. These companies did not start experimenting because it was trendy. They did it because, once you try it, deciding without it feels wrong.
