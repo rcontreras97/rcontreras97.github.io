@@ -8,7 +8,7 @@
 
 <meta name="author" content="Raimundo Contreras">
 <meta name="dcterms.date" content="2026-12-01">
-<meta name="description" content="Why an experiment built to maximize profit should not be sized like one built to make a statement, with the numbers.">
+<meta name="description" content="Why an experiment built to maximize profit should not be sized like one built to make a statement">
 
 <title>Test &amp; Roll: experimenting to decide – Experimentation from Scratch</title>
 <style>
@@ -383,7 +383,13 @@ window.Quarto = {
   <ul>
   <li><a href="#a-story-about-a-navy-test" id="toc-a-story-about-a-navy-test" class="nav-link active" data-scroll-target="#a-story-about-a-navy-test">A story about a Navy test</a></li>
   <li><a href="#one-experiment-two-questions" id="toc-one-experiment-two-questions" class="nav-link" data-scroll-target="#one-experiment-two-questions">One experiment, two questions</a></li>
-  <li><a href="#the-test-roll-rule" id="toc-the-test-roll-rule" class="nav-link" data-scroll-target="#the-test-roll-rule">The Test &amp; Roll rule</a></li>
+  <li><a href="#the-test-roll-rule" id="toc-the-test-roll-rule" class="nav-link" data-scroll-target="#the-test-roll-rule">The Test &amp; Roll rule</a>
+  <ul class="collapse">
+  <li><a href="#step-0-what-do-we-believe-before-the-test" id="toc-step-0-what-do-we-believe-before-the-test" class="nav-link" data-scroll-target="#step-0-what-do-we-believe-before-the-test">Step 0: what do we believe before the test?</a></li>
+  <li><a href="#step-1-what-do-i-do-with-the-signal-finding-s" id="toc-step-1-what-do-i-do-with-the-signal-finding-s" class="nav-link" data-scroll-target="#step-1-what-do-i-do-with-the-signal-finding-s">Step 1: what do I do with the signal? (finding <span class="math inline">\(S\)</span>)</a></li>
+  <li><a href="#step-2-how-much-is-the-signal-worth-profit-with-s" id="toc-step-2-how-much-is-the-signal-worth-profit-with-s" class="nav-link" data-scroll-target="#step-2-how-much-is-the-signal-worth-profit-with-s">Step 2: how much is the signal worth? (profit with <span class="math inline">\(S^*\)</span>)</a></li>
+  <li><a href="#step-3-how-big-should-the-test-be-finding-n" id="toc-step-3-how-big-should-the-test-be-finding-n" class="nav-link" data-scroll-target="#step-3-how-big-should-the-test-be-finding-n">Step 3: how big should the test be? (finding <span class="math inline">\(n^*\)</span>)</a></li>
+  </ul></li>
   <li><a href="#a-worked-example" id="toc-a-worked-example" class="nav-link" data-scroll-target="#a-worked-example">A worked example</a></li>
   <li><a href="#why-a-worse-hit-rate-earns-more-money" id="toc-why-a-worse-hit-rate-earns-more-money" class="nav-link" data-scroll-target="#why-a-worse-hit-rate-earns-more-money">Why a worse hit rate earns more money</a></li>
   <li><a href="#three-fairness-checks" id="toc-three-fairness-checks" class="nav-link" data-scroll-target="#three-fairness-checks">Three fairness checks</a>
@@ -395,7 +401,6 @@ window.Quarto = {
   <li><a href="#underpowered-and-optimal" id="toc-underpowered-and-optimal" class="nav-link" data-scroll-target="#underpowered-and-optimal">Underpowered, and optimal</a></li>
   <li><a href="#how-sensitive-is-all-this" id="toc-how-sensitive-is-all-this" class="nav-link" data-scroll-target="#how-sensitive-is-all-this">How sensitive is all this?</a></li>
   <li><a href="#how-to-decide" id="toc-how-to-decide" class="nav-link" data-scroll-target="#how-to-decide">How to decide</a></li>
-  <li><a href="#a-third-option-bandits" id="toc-a-third-option-bandits" class="nav-link" data-scroll-target="#a-third-option-bandits">A third option: bandits</a></li>
   <li><a href="#where-this-goes-next" id="toc-where-this-goes-next" class="nav-link" data-scroll-target="#where-this-goes-next">Where this goes next</a></li>
   </ul>
 </nav>
@@ -412,7 +417,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Why an experiment built to maximize profit should not be sized like one built to make a statement, with the numbers.
+    Why an experiment built to maximize profit should not be sized like one built to make a statement
   </div>
 </div>
 
@@ -447,8 +452,7 @@ In this post
 </div>
 <ul>
 <li>Why a test designed to <strong>make a statement</strong> and a test designed to <strong>make money</strong> should not have the same size.</li>
-<li>The Test &amp; Roll rule, its closed-form sample size, and the numbers behind it.</li>
-<li>Three fairness checks, because the first version of this comparison flatters Test &amp; Roll.</li>
+<li>The Test &amp; Roll rule.</li>
 <li>When to use it, when to run a classic hypothesis test, and when to do neither.</li>
 </ul>
 </div>
@@ -457,16 +461,30 @@ In this post
 <p>During World War II, Allen Wallis and Milton Friedman worked at the Statistical Research Group at Columbia University <span class="citation" data-cites="wallis1980statistical">(<a href="#ref-wallis1980statistical" role="doc-biblioref">Wallis 1980</a>)</span>. One day the Navy brought them a problem. It was comparing two projectile designs by firing them in pairs: Variant A got a 1 if it did better than Variant B in that pair, and a 0 otherwise. How should the Navy analyze the results?</p>
 <p>The textbook answer: fix the number of firings in advance (say, 1,000), fix two thresholds (say, 53% and 47%), fire everything, and only then look. More than 53% of 1s, A wins. Less than 47%, B wins. In between, nobody wins.</p>
 <p>Wallis took this to Captain Garret L. Schuyler, a Navy ordnance expert, who pushed back. An experienced officer, he said, would often see that one design was clearly better long before the 1,000 firings were done, so why keep firing? Wallis and Friedman could not turn that intuition into rigorous statistics. They passed the problem to Abraham Wald, and that conversation started <em>Sequential Analysis</em> <span class="citation" data-cites="wald1945sequential">(<a href="#ref-wald1945sequential" role="doc-biblioref">Wald 1945</a>)</span>.</p>
-<p>This post is not about sequential analysis. It is about what the story teaches: <strong>the statistical method has to match the goal</strong>, and when it does, the right solution can look nothing like the textbook one.</p>
+<p>This post is not about sequential analysis. It is about what the story teaches: <strong>the statistical method has to match the goal</strong>, and you might be surprised that the right experiment can look nothing like the textbook one.</p>
+<p>BTW: I originally saw this story on <a href="https://python.quantecon.org/wald_friedman.html#id11">QuantEcon</a>. Great post!!!</p>
 </section>
 <section id="one-experiment-two-questions" class="level2">
 <h2 class="anchored" data-anchor-id="one-experiment-two-questions">One experiment, two questions</h2>
-<p>Say your company expects <span class="math inline">\(N = 100{,}000\)</span> checkout visits over the next few months, and the product team wants to test a new add-on offer (<span class="math inline">\(B\)</span>) against the current checkout (<span class="math inline">\(A\)</span>). The mechanics of the experiment are the same under both philosophies <span class="citation" data-cites="feit2019test">(<a href="#ref-feit2019test" role="doc-biblioref">Feit and Berman 2019</a>)</span>:</p>
+<p>Say your company expects <span class="math inline">\(N = 100{,}000\)</span> checkout visits over the next few months, and the product team wants to test a new add-on offer (<span class="math inline">\(B\)</span>) against the current checkout (<span class="math inline">\(A\)</span>). How do you size this experiment? If you size it to be 80% powered, what are you really doing? It turns out that you are doing a hypothesis test and, you might be surprised, a hypothesis test answers a very specific question. That question might not be the one you are really looking for.</p>
+<p>Let’s think very deeply about what we actually want to solve! The company wants to know whether to ship or not, in order to maximize profit. Let’s actually try to model this first, before proposing any experiment.</p>
+<p>The company’s problem has two stages <span class="citation" data-cites="feit2019test">(<a href="#ref-feit2019test" role="doc-biblioref">Feit and Berman 2019</a>)</span>:</p>
 <ol type="1">
 <li><strong>Test.</strong> Randomly split <span class="math inline">\(2n\)</span> customers, <span class="math inline">\(n\)</span> in <span class="math inline">\(A\)</span> and <span class="math inline">\(n\)</span> in <span class="math inline">\(B\)</span>, and measure the outcome in each group.</li>
 <li><strong>Roll.</strong> Deploy one option to the remaining <span class="math inline">\(N - 2n\)</span> customers.</li>
 </ol>
-<p>What changes is the question.</p>
+<p>You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal <span class="math inline">\(\Delta\)</span> in the result of the experiment. Let’s call that second choice <span class="math inline">\(S\)</span>: a rule that takes the signal <span class="math inline">\(\Delta\)</span> and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to <em>maximize profit</em> with this product.</p>
+<p>Let <span class="math inline">\(\mu_A\)</span> and <span class="math inline">\(\mu_B\)</span> be the (unknown) average profit per customer of each option. The profit of the firm is</p>
+<p><span class="math display">\[
+\Pi(n, S) \;=\; \mathbb{E}\Big[\; \underbrace{n\,\mu_A + n\,\mu_B}_{\text{profit during the test } (2n \text{ customers})} \;+\; \underbrace{(N - 2n)\,\mu_{S(\Delta)}}_{\text{profit during the roll } (N - 2n \text{ customers})} \;\Big],
+\]</span></p>
+<p>where <span class="math inline">\(\mu_{S(\Delta)}\)</span> is the profit of whichever variant the rule <span class="math inline">\(S\)</span> picks after seeing <span class="math inline">\(\Delta\)</span>. The expectation is over what we believe about <span class="math inline">\(\mu_A\)</span> and <span class="math inline">\(\mu_B\)</span> before the test, and over the noise in the data. So the firm solves</p>
+<p><span class="math display">\[
+\max_{\;\underbrace{n}_{\text{how big is the test}},\;\; \underbrace{S}_{\text{what we do with the signal}}} \;\; \Pi(n, S).
+\]</span></p>
+<p><strong>Everything we can control is in those two choices, <span class="math inline">\(n\)</span> and <span class="math inline">\(S\)</span>.</strong> And they pull in opposite directions: a larger <span class="math inline">\(n\)</span> gives a better signal, so <span class="math inline">\(S\)</span> makes fewer mistakes, but it also puts more customers in the test, where half of them get the inferior option, and leaves fewer customers (<span class="math inline">\(N - 2n\)</span>) for the roll.</p>
+<p>Now ask yourself: is sizing the experiment for a hypothesis test (<span class="math inline">\(80\%\)</span> power) the optimal <span class="math inline">\(n^*\)</span> for this problem? Usually, no.</p>
+<p>This is because a hypothesis test (HT) answers a very different question. Let’s compare these two “philosophies”:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -508,34 +526,86 @@ In this post
 <div class="box-title">
 Key idea
 </div>
-<p>An experiment for a paper tries to <strong>make a statement</strong> that others can trust. An experiment for a company tries to <strong>make a decision</strong> that earns money. The first needs error rates; the second needs an exchange rate between the cost of learning and the cost of being wrong.</p>
+<p>A hypothesis test tries to <strong>make a statement</strong> that others can trust. An experiment for a company tries to <strong>make a decision</strong> that earns money. The first needs error rates; the second needs an exchange rate between the cost of learning and the cost of being wrong. It sounds obvious, but it sounds so obvious that we forget to incorporate it into our analysis!</p>
 </div>
 </section>
 <section id="the-test-roll-rule" class="level2">
 <h2 class="anchored" data-anchor-id="the-test-roll-rule">The Test &amp; Roll rule</h2>
-<p>Suppose that before the test you believe that the true average outcomes of the two variants are drawn from the same Normal distribution, with mean <span class="math inline">\(\mu\)</span> and standard deviation <span class="math inline">\(\sigma\)</span> (the <em>prior</em>). Customer-level noise has standard deviation <span class="math inline">\(s\)</span>. After seeing the test data you update to a posterior. The profit-maximizing rule is then just:</p>
-<blockquote class="blockquote">
-<p>Deploy the variant with the higher <strong>posterior expected outcome</strong>. With symmetric priors, that is simply <strong>the variant that did better in the test</strong>.</p>
-</blockquote>
-<p>No p-value, no 95% bar. And you pick <span class="math inline">\(n\)</span> to maximize the <em>total</em> expected outcome over both phases. In closed form <span class="citation" data-cites="feit2019test">(<a href="#ref-feit2019test" role="doc-biblioref">Feit and Berman 2019</a>)</span>:</p>
+<p>We have the firm’s problem: choose <span class="math inline">\(n\)</span> and <span class="math inline">\(S\)</span> to maximize <span class="math inline">\(\Pi(n, S)\)</span>. Looks weird, right? Here is the trick: <strong>let’s try to solve it backwards!</strong> If I already ran the test, what would I do with the signal? That is <span class="math inline">\(S\)</span>. And once I know how I’ll use the signal, I can ask how big the test should be. That is <span class="math inline">\(n\)</span>.</p>
+<section id="step-0-what-do-we-believe-before-the-test" class="level3">
+<h3 class="anchored" data-anchor-id="step-0-what-do-we-believe-before-the-test">Step 0: what do we believe before the test?</h3>
+<p>Before the test, we believe that the true average profit of each variant is drawn from the same Normal distribution (the <em>prior</em>):</p>
+<p><span class="math display">\[
+\mu_A, \; \mu_B \;\overset{\text{iid}}{\sim}\; \mathcal{N}(\mu, \sigma^2).
+\]</span></p>
+<p>Here <span class="math inline">\(\mu\)</span> is what we expect from a variant in general and <span class="math inline">\(\sigma\)</span> is how much we think variants differ from each other: <strong>the uncertainty across variants</strong>. Then the test gives us noisy data. Each customer has noise with standard deviation <span class="math inline">\(s\)</span>, so the average of <span class="math inline">\(n\)</span> customers in each group is</p>
+<p><span class="math display">\[
+\bar{y}_j \mid \mu_j \;\sim\; \mathcal{N}\!\left(\mu_j, \tfrac{s^2}{n}\right), \quad j \in \{A, B\},
+\qquad
+\Delta = \bar{y}_B - \bar{y}_A .
+\]</span></p>
+</section>
+<section id="step-1-what-do-i-do-with-the-signal-finding-s" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-what-do-i-do-with-the-signal-finding-s">Step 1: what do I do with the signal? (finding <span class="math inline">\(S\)</span>)</h3>
+<p>After seeing the data we update our beliefs. With Normal priors and Normal noise, the posterior mean of each variant is a weighted average of the prior and the data:</p>
+<p><span class="math display">\[
+m_j \;=\; \mathbb{E}\left[\mu_j \mid \bar{y}_j\right] \;=\; \mu + \underbrace{\frac{\sigma^2}{\sigma^2 + s^2/n}}_{w}\,\big(\bar{y}_j - \mu\big).
+\]</span></p>
+<p>Notice what <span class="math inline">\(w\)</span> does. If the data is very noisy (<span class="math inline">\(s^2/n\)</span> is large), <span class="math inline">\(w\)</span> is close to <span class="math inline">\(0\)</span> and we mostly trust the prior. If the data is very precise, <span class="math inline">\(w\)</span> is close to <span class="math inline">\(1\)</span> and we mostly trust the data. It’s the same “informal Bayesian” reasoning the business team already uses without experiments, now with a formula!</p>
+<p>Now, what should the firm do? The roll phase earns <span class="math inline">\((N - 2n)\,\mu_{S(\Delta)}\)</span>, so we want to deploy the variant with the highest <em>expected</em> <span class="math inline">\(\mu_j\)</span>, which is the highest posterior mean:</p>
+<p><span class="math display">\[
+S^*(\Delta) \;=\; \begin{cases} B &amp; \text{if } m_B &gt; m_A \\ A &amp; \text{otherwise.} \end{cases}
+\]</span></p>
+<p>Here is the surprising part. Because both variants have the same prior, they get the same <span class="math inline">\(w &gt; 0\)</span>, so</p>
+<p><span class="math display">\[
+m_B - m_A \;=\; w\,(\bar{y}_B - \bar{y}_A) \;=\; w\,\Delta \;&gt;\; 0 \iff \Delta &gt; 0.
+\]</span></p>
+<p>The optimal rule is: <em>deploy whichever variant did better in the test.</em> That is it. <span class="math inline">\(S^*\)</span> is solved. <em>There is no p-value involved.</em> You might say that this is obvious, but I don’t think it is. A freshly graduated student would say that there is no evidence favoring either of them if the p-value were higher than, say, <span class="math inline">\(10\%\)</span>.</p>
+<div class="ideaclave box">
+<div class="box-title">
+Key idea
+</div>
+<p>With symmetric priors, the best decision rule doesn’t depend on <span class="math inline">\(n\)</span>, <span class="math inline">\(N\)</span> or <span class="math inline">\(\sigma\)</span>. It is always “pick the one that looked better”.</p>
+</div>
+</section>
+<section id="step-2-how-much-is-the-signal-worth-profit-with-s" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-how-much-is-the-signal-worth-profit-with-s">Step 2: how much is the signal worth? (profit with <span class="math inline">\(S^*\)</span>)</h3>
+<p>Let’s plug <span class="math inline">\(S^*\)</span> back into the firm’s profit. During the test, each variant is equally likely to be good or bad, so the <span class="math inline">\(2n\)</span> customers earn <span class="math inline">\(\mu\)</span> on average: <span class="math inline">\(2n\mu\)</span>. During the roll, the <span class="math inline">\(N - 2n\)</span> customers get the <em>better</em> of the two posterior means:</p>
+<p><span class="math display">\[
+\mathbb{E}\big[\max(m_A, m_B)\big] \;=\; \mu + \tfrac{1}{2}\,\mathbb{E}\big|m_B - m_A\big| \;=\; \mu + \tfrac{w}{2}\,\mathbb{E}|\Delta|.
+\]</span></p>
+<p>Since <span class="math inline">\(\Delta \sim \mathcal{N}\big(0,\, 2(\sigma^2 + s^2/n)\big)\)</span> and the expected absolute value of a Normal with standard deviation <span class="math inline">\(\tau\)</span> is <span class="math inline">\(\tau\sqrt{2/\pi}\)</span>, this simplifies to</p>
+<p><span class="math display">\[
+\mathbb{E}\big[\max(m_A, m_B)\big] \;=\; \mu + \underbrace{\frac{\sigma^2}{\sqrt{\pi\left(\sigma^2 + s^2/n\right)}}}_{g(n)\;=\;\text{gain per customer from knowing more}}.
+\]</span></p>
+<p>Let’s call <span class="math inline">\(g(n)\)</span> the <strong>gain from learning</strong>. It is what each customer in the roll earns, on top of <span class="math inline">\(\mu\)</span>, thanks to the test. Two things to notice: <span class="math inline">\(g(n)\)</span> is increasing in <span class="math inline">\(n\)</span> (more data, better decisions), but with diminishing returns, and it can never exceed <span class="math inline">\(\sigma/\sqrt{\pi}\)</span>, the gain of someone who knows the truth. Putting both phases together:</p>
+<p><span class="math display">\[
+\Pi(n) \;=\; \underbrace{2n\,\mu}_{\text{test}} + \underbrace{(N - 2n)\big(\mu + g(n)\big)}_{\text{roll}} \;=\; N\mu + (N - 2n)\,g(n).
+\]</span></p>
+</section>
+<section id="step-3-how-big-should-the-test-be-finding-n" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-how-big-should-the-test-be-finding-n">Step 3: how big should the test be? (finding <span class="math inline">\(n^*\)</span>)</h3>
+<p>Now the only choice left is <span class="math inline">\(n\)</span>. Think about adding one more customer to each group. What happens?</p>
+<p><span class="math display">\[
+\frac{d\Pi}{dn} \;=\; \underbrace{-2\,g(n)}_{\text{cost: 2 customers leave the roll and lose } g(n) \text{ each}} \;+\; \underbrace{(N - 2n)\,g'(n)}_{\text{benefit: better decisions for those who remain}} \;=\; 0.
+\]</span></p>
+<p>That is it! <strong>At the optimum, the cost of learning one more step equals the benefit of that step.</strong> Hypothesis testing never writes down this equation, and that is why it doesn’t know when to stop.</p>
+<p>Taking the derivative of <span class="math inline">\(g\)</span> and doing some algebra, this reduces to a quadratic equation in <span class="math inline">\(n\)</span>:</p>
+<p><span class="math display">\[
+4\sigma^2 n^2 + 6 s^2 n - N s^2 = 0,
+\]</span></p>
+<p>whose positive solution is <span class="citation" data-cites="feit2019test">(<a href="#ref-feit2019test" role="doc-biblioref">Feit and Berman 2019</a>)</span></p>
 <p><span class="math display">\[
 n^* = \sqrt{\frac{N}{4}\left(\frac{s}{\sigma}\right)^2 + \left(\frac{3}{4}\left(\frac{s}{\sigma}\right)^2\right)^2} \;-\; \frac{3}{4}\left(\frac{s}{\sigma}\right)^2
 \;\approx\; \frac{1}{2}\,\frac{s}{\sigma}\,\sqrt{N} \quad (N \text{ large}).
 \]</span></p>
-<p>Two things drive the answer: the <strong>noise-to-signal ratio</strong> <span class="math inline">\(s/\sigma\)</span> (noisier customers or more similar variants mean a bigger test), and <span class="math inline">\(\sqrt{N}\)</span> (a larger audience justifies a larger test, but only with the <em>square root</em>).</p>
+<p>Two things drive the answer: the <strong>noise-to-signal ratio</strong> <span class="math inline">\(s/\sigma\)</span> (noisier customers or more similar variants mean a bigger test), and <span class="math inline">\(\sqrt{N}\)</span> (a larger audience justifies a larger test, but only with the <em>square root</em>). Notice who is <em>missing</em>: <span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\beta\)</span> and the minimum detectable effect. Nobody had to pick a significance level, and the formula depends on <span class="math inline">\(N\)</span>, which the hypothesis test ignores. You might be surprised, but this is the solution to the very problem we wrote down at the beginning!</p>
 <div class="profundizar box">
 <div class="box-title">
-Going deeper: where the objective comes from
+Going deeper: the ceiling, the error rate and the code
 </div>
-<p>With a symmetric Normal prior and <span class="math inline">\(n\)</span> customers per group, the posterior mean of each variant shrinks the observed mean toward <span class="math inline">\(\mu\)</span>. The expected value of the <em>better</em> posterior mean works out to</p>
-<p><span class="math display">\[
-\mu + \frac{\sigma^2}{\sqrt{\pi\left(\sigma^2 + s^2/n\right)}}.
-\]</span></p>
-<p>Customers in the test get, on average, <span class="math inline">\(\mu\)</span>. Customers in the roll get that. So expected total outcome is</p>
-<p><span class="math display">\[
-\Pi(n) = N\mu + (N - 2n)\,\frac{\sigma^2}{\sqrt{\pi\left(\sigma^2 + s^2/n\right)}},
-\]</span></p>
-<p>and <span class="math inline">\(n^*\)</span> maximizes it. The probability of deploying the worse variant is <span class="math inline">\(\arccos(\rho)/\pi\)</span> with <span class="math inline">\(\rho = 1/\sqrt{1 + s^2/(n\sigma^2)}\)</span>. If you had an oracle that always picked the better variant, the gain would be <span class="math inline">\(N\sigma/\sqrt{\pi}\)</span>. That is the ceiling.</p>
+<p>If you had an oracle that always picked the better variant, the gain per customer would be <span class="math inline">\(\sigma/\sqrt{\pi}\)</span>, so the best possible expected total is <span class="math inline">\(N\mu + N\sigma/\sqrt{\pi}\)</span>. That is the ceiling, and <span class="math inline">\(g(n)\)</span> always sits below it.</p>
+<p>The probability that <span class="math inline">\(S^*\)</span> deploys the worse variant is <span class="math inline">\(\arccos(\rho)/\pi\)</span> with <span class="math inline">\(\rho = 1/\sqrt{1 + s^2/(n\sigma^2)}\)</span>. It falls as <span class="math inline">\(n\)</span> grows, but Test &amp; Roll does not try to make it small. It only tries to make it <em>cheap</em>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> n_star(N, s, sigma):</span>
@@ -546,6 +616,7 @@ Going deeper: where the objective comes from
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> N <span class="op">*</span> mu <span class="op">+</span> (N <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> n) <span class="op">*</span> sigma<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> np.sqrt(np.pi <span class="op">*</span> (sigma<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> s<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> n))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
+</section>
 <section id="a-worked-example" class="level2">
 <h2 class="anchored" data-anchor-id="a-worked-example">A worked example</h2>
 <p>Take a website conversion setting, borrowed from <span class="citation" data-cites="feit2019test">Feit and Berman (<a href="#ref-feit2019test" role="doc-biblioref">2019</a>)</span>:</p>
@@ -554,9 +625,9 @@ Going deeper: where the objective comes from
 <li>Prior mean conversion <span class="math inline">\(\mu = 0.68\)</span>; prior standard deviation across variants <span class="math inline">\(\sigma = 0.03\)</span>.</li>
 <li>Customer-level standard deviation <span class="math inline">\(s = \sqrt{0.68 \times 0.32} \approx 0.466\)</span>.</li>
 </ul>
-<p><strong>The hypothesis test.</strong> Take <span class="math inline">\(\alpha = 0.05\)</span>, 80% power, and a minimum detectable effect of a 2% relative lift, <span class="math inline">\(\Delta = 0.0136\)</span>:</p>
+<p><strong>The hypothesis test.</strong> Take <span class="math inline">\(\alpha = 0.05\)</span>, 80% power, and a minimum detectable effect of a 2% relative lift, <span class="math inline">\(\delta = 0.0136\)</span>:</p>
 <p><span class="math display">\[
-n_{\text{HT}} = \frac{2\,(1.96 + 0.84)^2\, s^2}{\Delta^2} \approx 18{,}468 \text{ per group.}
+n_{\text{HT}} = \frac{2\,(1.96 + 0.84)^2\, s^2}{\delta^2} \approx 18{,}468 \text{ per group.}
 \]</span></p>
 <p>Look at what is <em>missing</em> from this formula: <span class="math inline">\(N\)</span>. With 100,000 visitors or 100 million, it asks for the same 18,468 per group. Here that is 36,936 customers, <strong>37% of the whole audience</strong>, split 50/50 between the two options.</p>
 <p><strong>Test &amp; Roll.</strong> The formula above gives <span class="math inline">\(n^* = 2{,}284\)</span> per group, 4.6% of the audience.</p>
@@ -614,7 +685,6 @@ n_{\text{HT}} = \frac{2\,(1.96 + 0.84)^2\, s^2}{\Delta^2} \approx 18{,}468 \text
 </tr>
 </tbody>
 </table>
-<p>(I computed the table in closed form and checked it with 2 million simulated draws of the prior; both agree to within a conversion or two.)</p>
 <p>Test &amp; Roll uses about one-eighth of the sample and earns <strong>476 more conversions</strong>. And yet it picks the wrong variant 10% of the time, nearly three times as often. How is that possible?</p>
 </section>
 <section id="why-a-worse-hit-rate-earns-more-money" class="level2">
@@ -630,7 +700,7 @@ n_{\text{HT}} = \frac{2\,(1.96 + 0.84)^2\, s^2}{\Delta^2} \approx 18{,}468 \text
 <figcaption>Conversions lost relative to an oracle, split into the cost of learning and the cost of wrong calls.</figcaption>
 </figure>
 </div>
-<p>Read the figure from the bottom. The hypothesis test loses 632 conversions, and <strong>99% of that is the cost of learning</strong>. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test &amp; Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence: at the optimum, the last pair of customers you add to the test has to cost exactly what it saves in expected mistakes, so the two sides end up the same order of magnitude. (The near-equality of 77 and 79 is luck of these parameters; the marginal balance is not.)</p>
+<p>Read the figure from the bottom. The hypothesis test loses 632 conversions, and <strong>99% of that is the cost of learning</strong>. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test &amp; Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence: at the optimum, the last pair of customers you add to the test has to cost exactly what it saves in expected mistakes, so the two sides end up the same order of magnitude. (The near-equality of 77 and 79 comes down to these particular parameters; the marginal balance does not.)</p>
 <div class="ideaclave box">
 <div class="box-title">
 Key idea
@@ -640,14 +710,14 @@ Key idea
 </section>
 <section id="three-fairness-checks" class="level2">
 <h2 class="anchored" data-anchor-id="three-fairness-checks">Three fairness checks</h2>
-<p>A comparison this flattering to one side deserves suspicion. Here are three ways the table above could be misleading, and what the numbers say.</p>
+<p>A comparison this flattering to one side deserves suspicion. Here are three ways the table above could be misleading.</p>
 <section id="standard-power-formulas-assume-an-infinite-population" class="level3">
 <h3 class="anchored" data-anchor-id="standard-power-formulas-assume-an-infinite-population">1. “Standard power formulas assume an infinite population”</h3>
 <p>True. The finite-population correction, <span class="math inline">\(n_{\text{HT}}/(1 + 2n_{\text{HT}}/N)\)</span>, brings the test down to 13,487 per group and raises expected conversions to 69,225. That closes about a third of the gap and leaves <strong>311 conversions on the table</strong>.</p>
 </section>
 <section id="you-chose-a-small-mde-for-the-hypothesis-test" class="level3">
 <h3 class="anchored" data-anchor-id="you-chose-a-small-mde-for-the-hypothesis-test">2. “You chose a small MDE for the hypothesis test”</h3>
-<p>This is the strongest objection, and it is correct. The “one-eighth” depends entirely on <span class="math inline">\(\Delta = 2\%\)</span>. Under the prior, the typical gap between two variants is <span class="math inline">\(2\sigma/\sqrt{\pi} \approx 3.4\)</span> percentage points, and a quarter of all ideas would have a true gap <em>below</em> the 1.36-point MDE. The hypothesis test is hunting for effects that are smaller than what the prior says is typical.</p>
+<p>This is the strongest objection, and it is correct. The “one-eighth” depends entirely on the 2% MDE. Under the prior, the typical gap between two variants is <span class="math inline">\(2\sigma/\sqrt{\pi} \approx 3.4\)</span> percentage points, and a quarter of all ideas would have a true gap <em>below</em> the 1.36-point MDE. The hypothesis test is hunting for effects that are smaller than what the prior says is typical.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/ht-vs-mde.png" class="img-fluid figure-img" alt="A line that rises steeply from about 68,800 conversions at a 1.7% MDE to a peak of 69,536 near a 5.7% MDE, then declines slowly to about 69,380 at 12%. A horizontal line marks the Test and Roll optimum at 69,536. The sketch's 2% MDE point sits at 69,060."></p>
@@ -658,7 +728,7 @@ Key idea
 </section>
 <section id="the-decision-rule-matters-too-not-only-the-sample-size" class="level3">
 <h3 class="anchored" data-anchor-id="the-decision-rule-matters-too-not-only-the-sample-size">3. “The decision rule matters too, not only the sample size”</h3>
-<p>My table gives the hypothesis test a favor: after the test, it also deploys <em>whichever variant did better</em>. Real teams do not do that. They deploy <span class="math inline">\(B\)</span> only if the result is significant, and otherwise stay with control. I simulated that too:</p>
+<p>My table gives the hypothesis test a favor: after the test, it also deploys <em>whichever variant did better</em>. Real teams often do not do that. They deploy <span class="math inline">\(B\)</span> only if the result is significant, and otherwise stay with control. I simulated that too:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 27%">
@@ -695,13 +765,13 @@ Key idea
 </section>
 <section id="underpowered-and-optimal" class="level2">
 <h2 class="anchored" data-anchor-id="underpowered-and-optimal">Underpowered, and optimal</h2>
-<p>Here is the part that makes classically trained scientists uncomfortable. The Test &amp; Roll experiment has a standard error of 1.38 points on the difference. Its power to detect the 1.36-point effect at <span class="math inline">\(\alpha = 0.05\)</span> is <strong>16.5%</strong>. Its 80%-power MDE is 3.9 points. By any textbook standard it is a failed design.</p>
-<p>And it is the best design for this problem. Low power is not a bug here; it is a statement that the cheapest way to learn what matters is not the cheapest way to learn what is true. If your team often works in low-power environments (few units, noisy outcomes, short windows), this is good news: the objective in front of you may be one for which a small test is the correct one.</p>
+<p>Here is the part that makes classically trained scientists uncomfortable! The Test &amp; Roll experiment has a standard error of 1.38 points on the difference. Its power to detect the 1.36-point effect at <span class="math inline">\(\alpha = 0.05\)</span> is <strong>16.5%</strong>. Its 80%-power MDE is 3.9 points. By any textbook standard it is a failed design and should be thrown in the garbage.</p>
+<p>Yet it is the best design for this problem. Low power is not a bug here; it is a statement that the cheapest way to learn what matters is not the cheapest way to learn what is true. If your team often works in low-power environments (few units, noisy outcomes, short windows), this is good news: the objective in front of you may be one for which a small test is the correct one.</p>
+<p>By the way, I got into this literature because I didn’t know what to do with underpowered experiments. Should you just tell the team that the experiment is not worth it? How are you going to convince them to spend effort on an experiment that won’t be able to detect what they hope for? Of course, it’s incredibly difficult to convince anyone with those arguments. This approach has helped me get experiments going in tough teams, by understanding their pains and actually designing in their favor.</p>
 </section>
 <section id="how-sensitive-is-all-this" class="level2">
 <h2 class="anchored" data-anchor-id="how-sensitive-is-all-this">How sensitive is all this?</h2>
-<p>Honest answer: the optimum is flat, and the inputs matter less than they seem to.</p>
-<p><strong>It depends on <span class="math inline">\(N\)</span> and <span class="math inline">\(\sigma\)</span></strong>, as it should. Optimal <span class="math inline">\(n^*\)</span> per group (and its share of the audience) for <span class="math inline">\(s = 0.466\)</span>:</p>
+<p><strong>It depends on <span class="math inline">\(N\)</span> and <span class="math inline">\(\sigma\)</span></strong>. Optimal <span class="math inline">\(n^*\)</span> per group (and its share of the audience) for <span class="math inline">\(s = 0.466\)</span>:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -813,21 +883,17 @@ Check before either design
 <ul>
 <li><strong>Weekly patterns.</strong> Reaching <span class="math inline">\(n\)</span> on a Tuesday afternoon means you never saw a weekend. Run at least one full business cycle, even if you allocate less traffic to the test.</li>
 <li><strong>Delayed outcomes.</strong> If conversions, returns or churn take weeks, you cannot roll out until the test cohort has matured.</li>
-<li><strong>Interference and carryover.</strong> If today’s exposure changes tomorrow’s behavior, or treated users interact with control users, your estimate is biased under p-values and posteriors alike (a topic for a future chapter of the playbook).</li>
+<li><strong>Interference and carryover.</strong> If today’s exposure changes tomorrow’s behavior, or treated users interact with control users, your estimate is biased under p-values and posteriors alike (a topic for a future post).</li>
 <li><strong>Units.</strong> <span class="math inline">\(n\)</span> counts <em>independent randomization units</em>. If you randomize routes, days or stores, count those, not the customers inside them.</li>
 </ul>
 </div>
 </section>
-<section id="a-third-option-bandits" class="level2">
-<h2 class="anchored" data-anchor-id="a-third-option-bandits">A third option: bandits</h2>
-<p>Test &amp; Roll sits on a spectrum. Instead of a fixed 50/50 split followed by a switch, <strong>multi-armed bandits</strong> (Thompson sampling, UCB) shift traffic toward the better-looking variant <em>during</em> the test. They can squeeze out more value when traffic is high and feedback is fast, such as ad placement or headlines. They cost more engineering, and they struggle with delayed outcomes and strong weekly seasonality. In many business settings Test &amp; Roll is the sweet spot: most of the economic upside of adaptive learning, with the simplicity of a standard A/B test.</p>
-</section>
 <section id="where-this-goes-next" class="level2">
 <h2 class="anchored" data-anchor-id="where-this-goes-next">Where this goes next</h2>
 <ul>
-<li><strong>Priors from your own history.</strong> <span class="math inline">\(\sigma\)</span> is the most important input, and your past experiments are the best source for it. I’ll come back to this with empirical Bayes in the playbook.</li>
-<li><strong>Portfolios of ideas.</strong> When ideas are fat-tailed <span class="citation" data-cites="azevedo2020fat">(<a href="#ref-azevedo2020fat" role="doc-biblioref">Azevedo et al. 2020</a>)</span>, the right move is often to test <em>more</em> ideas with <em>smaller</em> samples. The playbook will have a chapter on portfolios of ideas.</li>
-<li><strong>Launch rules.</strong> A <span class="math inline">\(p &lt; 0.05\)</span> threshold is a particular, and usually unexamined, choice of prior and launch cost. More on launch rules in the playbook.</li>
+<li><strong>Priors from your own history.</strong> <span class="math inline">\(\sigma\)</span> is the most important input, and your past experiments are the best source for it. I’ll come back to this with empirical Bayes in another post.</li>
+<li><strong>Portfolios of ideas.</strong> When ideas are fat-tailed <span class="citation" data-cites="azevedo2020fat">(<a href="#ref-azevedo2020fat" role="doc-biblioref">Azevedo et al. 2020</a>)</span>, the right move is often to test <em>more</em> ideas with <em>smaller</em> samples.</li>
+<li><strong>Launch rules.</strong> A <span class="math inline">\(p &lt; 0.05\)</span> threshold is a particular, and usually unexamined, choice of prior and launch cost.</li>
 <li><strong>The statistical-decision-theory view.</strong> <span class="citation" data-cites="manski2019treatment">Manski (<a href="#ref-manski2019treatment" role="doc-biblioref">2019</a>)</span> and <span class="citation" data-cites="manski2016sufficient">Manski and Tetenov (<a href="#ref-manski2016sufficient" role="doc-biblioref">2016</a>)</span> make the general case that treatment choice should be judged by welfare, not by hypothesis tests.</li>
 </ul>
 <p>And, finally, a change in what we do for a living. For a long time experimentation teams were cast as gatekeepers: the people who say “no” because a test is not powered to 80% or a p-value landed at 0.08. I would rather we were decision partners, who sit down with the business <strong>before</strong> choosing a design, agree on what the objective is, and build the right statistical tool for it, just as Wald eventually did for Captain Schuyler.</p>
