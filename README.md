@@ -1,10 +1,10 @@
-# Experimentation from Scratch (blog)
+# Experimentation from Scratch (playbook)
 
 Built with [Quarto](https://quarto.org) 1.11.
 
 - Preview: `quarto preview`
-- New post: create `blog/posts/YYYY-MM-DD-slug/index.qmd`.
-- `draft: true` keeps a post out of the listing, but its source is visible in a public repository.
+- New chapter: add a `.qmd` file in `playbook/` and list it in `_quarto.yml`.
+- Everything pushed to a public repository is visible.
 - Boxes: `::: {.ideaclave}` ... `:::` (names in `filters/boxes.lua`).
 
 ## First publish

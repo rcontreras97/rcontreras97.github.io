@@ -7,10 +7,16 @@ website:
   search: true
   navbar:
     left:
-      - text: "Blog"
-        href: index.qmd
+      - text: "Playbook"
+        href: playbook/preface.qmd
       - text: "About"
         href: about.qmd
+  sidebar:
+    - id: playbook
+      title: "Playbook"
+      style: docked
+      contents:
+        - playbook/preface.qmd
   page-footer:
     center: "© 2026 Raimundo Contreras"
 

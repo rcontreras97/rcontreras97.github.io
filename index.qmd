@@ -1,11 +1,7 @@
 ---
 title: "Experimentation from Scratch"
-subtitle: "Notes on building an experimentation team: design, scale and decisions"
+subtitle: "A playbook on building an experimentation team: design, scale and decisions"
 toc: false
-listing:
-  contents: blog/posts
-  sort: "date desc"
-  type: default
-  categories: true
-  feed: false
 ---
+
+[Start with the preface](playbook/preface.qmd){.btn .btn-primary}
