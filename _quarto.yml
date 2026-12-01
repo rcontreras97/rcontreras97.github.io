@@ -10,8 +10,6 @@ website:
     left:
       - text: "Blog"
         href: index.qmd
-      - text: "Playbook"
-        href: playbook/preface.qmd
       - text: "About"
         href: about.qmd
   sidebar:
