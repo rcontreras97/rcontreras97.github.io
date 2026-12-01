@@ -3,10 +3,13 @@ project:
   output-dir: _site
 
 website:
+  site-url: "https://rcontreras97.github.io"
   title: "Experimentation from Scratch"
   search: true
   navbar:
     left:
+      - text: "Blog"
+        href: index.qmd
       - text: "Playbook"
         href: playbook/preface.qmd
       - text: "About"

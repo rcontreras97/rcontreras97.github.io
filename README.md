@@ -3,7 +3,8 @@
 Built with [Quarto](https://quarto.org) 1.11.
 
 - Preview: `quarto preview`
-- New chapter: add a `.qmd` file in `playbook/` and list it in `_quarto.yml`.
+- New post: add a folder in `posts/` with an `index.qmd` (title, description, date). It appears on the home page automatically.
+- New playbook chapter: add a `.qmd` file in `playbook/` and list it in `_quarto.yml`.
 - Everything pushed to a public repository is visible.
 - Boxes: `::: {.ideaclave}` ... `:::` (names in `filters/boxes.lua`).
 
