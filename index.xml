@@ -1,0 +1,516 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>Experimentation from Scratch</title>
+<link>https://rcontreras97.github.io/</link>
+<atom:link href="https://rcontreras97.github.io/index.xml" rel="self" type="application/rss+xml"/>
+<description></description>
+<generator>quarto-1.11.9</generator>
+<lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Test &amp; Roll: experimenting to decide</title>
+  <dc:creator>Raimundo Contreras</dc:creator>
+  <link>https://rcontreras97.github.io/posts/test-and-roll/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<div class="enestecapitulo box">
+<div class="box-title">
+In this post
+</div>
+<ul>
+<li>Why a test designed to <strong>make a statement</strong> and a test designed to <strong>make money</strong> should not have the same size.</li>
+<li>The Test &amp; Roll rule, its closed-form sample size, and the numbers behind it.</li>
+<li>Three fairness checks, because the first version of this comparison flatters Test &amp; Roll.</li>
+<li>When to use it, when to run a classic hypothesis test, and when to do neither.</li>
+</ul>
+</div>
+<section id="a-story-about-a-navy-test" class="level2">
+<h2 class="anchored" data-anchor-id="a-story-about-a-navy-test">A story about a Navy test</h2>
+<p>During World War II, Allen Wallis and Milton Friedman worked at the Statistical Research Group at Columbia University <span class="citation" data-cites="wallis1980statistical">(Wallis 1980)</span>. One day the Navy brought them a problem. It was comparing two projectile designs by firing them in pairs: Variant A got a 1 if it did better than Variant B in that pair, and a 0 otherwise. How should the Navy analyze the results?</p>
+<p>The textbook answer: fix the number of firings in advance (say, 1,000), fix two thresholds (say, 53% and 47%), fire everything, and only then look. More than 53% of 1s, A wins. Less than 47%, B wins. In between, nobody wins.</p>
+<p>Wallis took this to Captain Garret L. Schuyler, a Navy ordnance expert, who pushed back. An experienced officer, he said, would often see that one design was clearly better long before the 1,000 firings were done, so why keep firing? Wallis and Friedman could not turn that intuition into rigorous statistics. They passed the problem to Abraham Wald, and that conversation started <em>Sequential Analysis</em> <span class="citation" data-cites="wald1945sequential">(Wald 1945)</span>.</p>
+<p>This post is not about sequential analysis. It is about what the story teaches: <strong>the statistical method has to match the goal</strong>, and when it does, the right solution can look nothing like the textbook one.</p>
+</section>
+<section id="one-experiment-two-questions" class="level2">
+<h2 class="anchored" data-anchor-id="one-experiment-two-questions">One experiment, two questions</h2>
+<p>Say your company expects <img src="https://latex.codecogs.com/png.latex?N%20=%20100%7B,%7D000"> checkout visits over the next few months, and the product team wants to test a new add-on offer (<img src="https://latex.codecogs.com/png.latex?B">) against the current checkout (<img src="https://latex.codecogs.com/png.latex?A">). The mechanics of the experiment are the same under both philosophies <span class="citation" data-cites="feit2019test">(Feit and Berman 2019)</span>:</p>
+<ol type="1">
+<li><strong>Test.</strong> Randomly split <img src="https://latex.codecogs.com/png.latex?2n"> customers, <img src="https://latex.codecogs.com/png.latex?n"> in <img src="https://latex.codecogs.com/png.latex?A"> and <img src="https://latex.codecogs.com/png.latex?n"> in <img src="https://latex.codecogs.com/png.latex?B">, and measure the outcome in each group.</li>
+<li><strong>Roll.</strong> Deploy one option to the remaining <img src="https://latex.codecogs.com/png.latex?N%20-%202n"> customers.</li>
+</ol>
+<p>What changes is the question.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Hypothesis test</th>
+<th>Test &amp; Roll</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Question</td>
+<td>Is the evidence strong enough to reject “no effect”?</td>
+<td>Which option should I deploy, and how many customers should I spend finding out?</td>
+</tr>
+<tr class="even">
+<td>Mistakes</td>
+<td>Binary. Fixed probabilities <img src="https://latex.codecogs.com/png.latex?%5Calpha"> and <img src="https://latex.codecogs.com/png.latex?%5Cbeta">, whatever the size of the loss.</td>
+<td>Weighted by <strong>how much money</strong> the mistake costs.</td>
+</tr>
+<tr class="odd">
+<td>Sample size depends on</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Calpha">, <img src="https://latex.codecogs.com/png.latex?%5Cbeta">, MDE, noise. <strong>Not</strong> on <img src="https://latex.codecogs.com/png.latex?N">.</td>
+<td>Prior uncertainty <img src="https://latex.codecogs.com/png.latex?%5Csigma">, noise <img src="https://latex.codecogs.com/png.latex?s">, and <strong><img src="https://latex.codecogs.com/png.latex?N"></strong>.</td>
+</tr>
+<tr class="even">
+<td>After a “not significant” result</td>
+<td>Awkward. Usually, default to control.</td>
+<td>Settled in advance: deploy the variant with the higher posterior mean.</td>
+</tr>
+</tbody>
+</table>
+<p>Notice the second row. A hypothesis test treats a mistake that costs $0.01 per customer and one that costs $10 per customer <strong>exactly the same</strong>. A company cannot afford that. If <img src="https://latex.codecogs.com/png.latex?A"> and <img src="https://latex.codecogs.com/png.latex?B"> are nearly tied, picking the wrong one barely hurts. If they are far apart, you will see it with a small sample. The dangerous case, a big gap that you fail to detect, is also the case that needs the <em>least</em> data to resolve. Most of the cost of testing is paid in the middle, where nothing is at stake.</p>
+<div class="ideaclave box">
+<div class="box-title">
+Key idea
+</div>
+<p>An experiment for a paper tries to <strong>make a statement</strong> that others can trust. An experiment for a company tries to <strong>make a decision</strong> that earns money. The first needs error rates; the second needs an exchange rate between the cost of learning and the cost of being wrong.</p>
+</div>
+</section>
+<section id="the-test-roll-rule" class="level2">
+<h2 class="anchored" data-anchor-id="the-test-roll-rule">The Test &amp; Roll rule</h2>
+<p>Suppose that before the test you believe that the true average outcomes of the two variants are drawn from the same Normal distribution, with mean <img src="https://latex.codecogs.com/png.latex?%5Cmu"> and standard deviation <img src="https://latex.codecogs.com/png.latex?%5Csigma"> (the <em>prior</em>). Customer-level noise has standard deviation <img src="https://latex.codecogs.com/png.latex?s">. After seeing the test data you update to a posterior. The profit-maximizing rule is then just:</p>
+<blockquote class="blockquote">
+<p>Deploy the variant with the higher <strong>posterior expected outcome</strong>. With symmetric priors, that is simply <strong>the variant that did better in the test</strong>.</p>
+</blockquote>
+<p>No p-value, no 95% bar. And you pick <img src="https://latex.codecogs.com/png.latex?n"> to maximize the <em>total</em> expected outcome over both phases. In closed form <span class="citation" data-cites="feit2019test">(Feit and Berman 2019)</span>:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0An%5E*%20=%20%5Csqrt%7B%5Cfrac%7BN%7D%7B4%7D%5Cleft(%5Cfrac%7Bs%7D%7B%5Csigma%7D%5Cright)%5E2%20+%20%5Cleft(%5Cfrac%7B3%7D%7B4%7D%5Cleft(%5Cfrac%7Bs%7D%7B%5Csigma%7D%5Cright)%5E2%5Cright)%5E2%7D%20%5C;-%5C;%20%5Cfrac%7B3%7D%7B4%7D%5Cleft(%5Cfrac%7Bs%7D%7B%5Csigma%7D%5Cright)%5E2%0A%5C;%5Capprox%5C;%20%5Cfrac%7B1%7D%7B2%7D%5C,%5Cfrac%7Bs%7D%7B%5Csigma%7D%5C,%5Csqrt%7BN%7D%20%5Cquad%20(N%20%5Ctext%7B%20large%7D).%0A"></p>
+<p>Two things drive the answer: the <strong>noise-to-signal ratio</strong> <img src="https://latex.codecogs.com/png.latex?s/%5Csigma"> (noisier customers or more similar variants mean a bigger test), and <img src="https://latex.codecogs.com/png.latex?%5Csqrt%7BN%7D"> (a larger audience justifies a larger test, but only with the <em>square root</em>).</p>
+<div class="profundizar box">
+<div class="box-title">
+Going deeper: where the objective comes from
+</div>
+<p>With a symmetric Normal prior and <img src="https://latex.codecogs.com/png.latex?n"> customers per group, the posterior mean of each variant shrinks the observed mean toward <img src="https://latex.codecogs.com/png.latex?%5Cmu">. The expected value of the <em>better</em> posterior mean works out to</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cmu%20+%20%5Cfrac%7B%5Csigma%5E2%7D%7B%5Csqrt%7B%5Cpi%5Cleft(%5Csigma%5E2%20+%20s%5E2/n%5Cright)%7D%7D.%0A"></p>
+<p>Customers in the test get, on average, <img src="https://latex.codecogs.com/png.latex?%5Cmu">. Customers in the roll get that. So expected total outcome is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5CPi(n)%20=%20N%5Cmu%20+%20(N%20-%202n)%5C,%5Cfrac%7B%5Csigma%5E2%7D%7B%5Csqrt%7B%5Cpi%5Cleft(%5Csigma%5E2%20+%20s%5E2/n%5Cright)%7D%7D,%0A"></p>
+<p>and <img src="https://latex.codecogs.com/png.latex?n%5E*"> maximizes it. The probability of deploying the worse variant is <img src="https://latex.codecogs.com/png.latex?%5Carccos(%5Crho)/%5Cpi"> with <img src="https://latex.codecogs.com/png.latex?%5Crho%20=%201/%5Csqrt%7B1%20+%20s%5E2/(n%5Csigma%5E2)%7D">. If you had an oracle that always picked the better variant, the gain would be <img src="https://latex.codecogs.com/png.latex?N%5Csigma/%5Csqrt%7B%5Cpi%7D">. That is the ceiling.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> numpy <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> np</span>
+<span id="cb1-2"></span>
+<span id="cb1-3"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> n_star(N, s, sigma):</span>
+<span id="cb1-4">    r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (s <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> sigma) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb1-5">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> np.sqrt(N <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> (<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.75</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> r) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.75</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> r</span>
+<span id="cb1-6"></span>
+<span id="cb1-7"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> expected_total(n, N, mu, s, sigma):</span>
+<span id="cb1-8">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> N <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> mu <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> (N <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> n) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> sigma<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> np.sqrt(np.pi <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> (sigma<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> s<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">**</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> n))</span></code></pre></div></div>
+</div>
+</section>
+<section id="a-worked-example" class="level2">
+<h2 class="anchored" data-anchor-id="a-worked-example">A worked example</h2>
+<p>Take a website conversion setting, borrowed from <span class="citation" data-cites="feit2019test">Feit and Berman (2019)</span>:</p>
+<ul>
+<li><img src="https://latex.codecogs.com/png.latex?N%20=%20100%7B,%7D000"> visitors.</li>
+<li>Prior mean conversion <img src="https://latex.codecogs.com/png.latex?%5Cmu%20=%200.68">; prior standard deviation across variants <img src="https://latex.codecogs.com/png.latex?%5Csigma%20=%200.03">.</li>
+<li>Customer-level standard deviation <img src="https://latex.codecogs.com/png.latex?s%20=%20%5Csqrt%7B0.68%20%5Ctimes%200.32%7D%20%5Capprox%200.466">.</li>
+</ul>
+<p><strong>The hypothesis test.</strong> Take <img src="https://latex.codecogs.com/png.latex?%5Calpha%20=%200.05">, 80% power, and a minimum detectable effect of a 2% relative lift, <img src="https://latex.codecogs.com/png.latex?%5CDelta%20=%200.0136">:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0An_%7B%5Ctext%7BHT%7D%7D%20=%20%5Cfrac%7B2%5C,(1.96%20+%200.84)%5E2%5C,%20s%5E2%7D%7B%5CDelta%5E2%7D%20%5Capprox%2018%7B,%7D468%20%5Ctext%7B%20per%20group.%7D%0A"></p>
+<p>Look at what is <em>missing</em> from this formula: <img src="https://latex.codecogs.com/png.latex?N">. With 100,000 visitors or 100 million, it asks for the same 18,468 per group. Here that is 36,936 customers, <strong>37% of the whole audience</strong>, split 50/50 between the two options.</p>
+<p><strong>Test &amp; Roll.</strong> The formula above gives <img src="https://latex.codecogs.com/png.latex?n%5E*%20=%202%7B,%7D284"> per group, 4.6% of the audience.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;">Test &amp; Roll</th>
+<th style="text-align: right;">Hypothesis test</th>
+<th style="text-align: right;">HT with finite-population correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Customers per group, <img src="https://latex.codecogs.com/png.latex?n"></td>
+<td style="text-align: right;">2,284</td>
+<td style="text-align: right;">18,468</td>
+<td style="text-align: right;">13,487</td>
+</tr>
+<tr class="even">
+<td>Customers in the test, <img src="https://latex.codecogs.com/png.latex?2n"></td>
+<td style="text-align: right;">4,568 (4.6%)</td>
+<td style="text-align: right;">36,936 (36.9%)</td>
+<td style="text-align: right;">26,974 (27.0%)</td>
+</tr>
+<tr class="odd">
+<td>Customers in the roll, <img src="https://latex.codecogs.com/png.latex?N-2n"></td>
+<td style="text-align: right;">95,432</td>
+<td style="text-align: right;">63,064</td>
+<td style="text-align: right;">73,026</td>
+</tr>
+<tr class="even">
+<td>Probability of deploying the worse option</td>
+<td style="text-align: right;">10.0%</td>
+<td style="text-align: right;">3.6%</td>
+<td style="text-align: right;">4.2%</td>
+</tr>
+<tr class="odd">
+<td><strong>Expected conversions</strong></td>
+<td style="text-align: right;"><strong>69,536</strong></td>
+<td style="text-align: right;"><strong>69,060</strong></td>
+<td style="text-align: right;"><strong>69,225</strong></td>
+</tr>
+<tr class="even">
+<td>Share of the oracle’s gain captured</td>
+<td style="text-align: right;">90.7%</td>
+<td style="text-align: right;">62.7%</td>
+<td style="text-align: right;">72.4%</td>
+</tr>
+</tbody>
+</table>
+<p>(I computed the table in closed form and checked it with 2 million simulated draws of the prior; both agree to within a conversion or two.)</p>
+<p>Test &amp; Roll uses about one-eighth of the sample and earns <strong>476 more conversions</strong>. And yet it picks the wrong variant 10% of the time, nearly three times as often. How is that possible?</p>
+</section>
+<section id="why-a-worse-hit-rate-earns-more-money" class="level2">
+<h2 class="anchored" data-anchor-id="why-a-worse-hit-rate-earns-more-money">Why a worse hit rate earns more money</h2>
+<p>Split everything that can go wrong into two buckets, measured against the oracle that always picks the winner:</p>
+<ol type="1">
+<li><strong>The cost of learning</strong>: every customer in the test gets, on average, the <em>mean</em> of the two options instead of the better one.</li>
+<li><strong>The cost of a wrong call</strong>: every customer in the roll gets the worse option whenever the test points the wrong way.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://rcontreras97.github.io/posts/test-and-roll/figures/regret-split.png" class="img-fluid figure-img" alt="Horizontal stacked bars. Test and Roll loses 157 conversions: 77 from learning and 79 from wrong calls. Finite-population hypothesis test loses 467: 457 from learning and 11 from wrong calls. The hypothesis test loses 632: 625 from learning and 7 from wrong calls."></p>
+<figcaption>Conversions lost relative to an oracle, split into the cost of learning and the cost of wrong calls.</figcaption>
+</figure>
+</div>
+<p>Read the figure from the bottom. The hypothesis test loses 632 conversions, and <strong>99% of that is the cost of learning</strong>. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test &amp; Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence: at the optimum, the last pair of customers you add to the test has to cost exactly what it saves in expected mistakes, so the two sides end up the same order of magnitude. (The near-equality of 77 and 79 is luck of these parameters; the marginal balance is not.)</p>
+<div class="ideaclave box">
+<div class="box-title">
+Key idea
+</div>
+<p><strong>Accuracy is not free.</strong> Every extra customer you put in the test is a customer who gets the worse option half the time. Hypothesis testing prices that at zero; Test &amp; Roll prices it at its true cost.</p>
+</div>
+</section>
+<section id="three-fairness-checks" class="level2">
+<h2 class="anchored" data-anchor-id="three-fairness-checks">Three fairness checks</h2>
+<p>A comparison this flattering to one side deserves suspicion. Here are three ways the table above could be misleading, and what the numbers say.</p>
+<section id="standard-power-formulas-assume-an-infinite-population" class="level3">
+<h3 class="anchored" data-anchor-id="standard-power-formulas-assume-an-infinite-population">1. “Standard power formulas assume an infinite population”</h3>
+<p>True. The finite-population correction, <img src="https://latex.codecogs.com/png.latex?n_%7B%5Ctext%7BHT%7D%7D/(1%20+%202n_%7B%5Ctext%7BHT%7D%7D/N)">, brings the test down to 13,487 per group and raises expected conversions to 69,225. That closes about a third of the gap and leaves <strong>311 conversions on the table</strong>.</p>
+</section>
+<section id="you-chose-a-small-mde-for-the-hypothesis-test" class="level3">
+<h3 class="anchored" data-anchor-id="you-chose-a-small-mde-for-the-hypothesis-test">2. “You chose a small MDE for the hypothesis test”</h3>
+<p>This is the strongest objection, and it is correct. The “one-eighth” depends entirely on <img src="https://latex.codecogs.com/png.latex?%5CDelta%20=%202%5C%25">. Under the prior, the typical gap between two variants is <img src="https://latex.codecogs.com/png.latex?2%5Csigma/%5Csqrt%7B%5Cpi%7D%20%5Capprox%203.4"> percentage points, and a quarter of all ideas would have a true gap <em>below</em> the 1.36-point MDE. The hypothesis test is hunting for effects that are smaller than what the prior says is typical.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://rcontreras97.github.io/posts/test-and-roll/figures/ht-vs-mde.png" class="img-fluid figure-img" alt="A line that rises steeply from about 68,800 conversions at a 1.7% MDE to a peak of 69,536 near a 5.7% MDE, then declines slowly to about 69,380 at 12%. A horizontal line marks the Test and Roll optimum at 69,536. The sketch's 2% MDE point sits at 69,060."></p>
+<figcaption>Expected conversions of a hypothesis test as a function of the MDE it is sized for.</figcaption>
+</figure>
+</div>
+<p>If the team had picked an MDE of 5.7% (3.9 percentage points), the hypothesis test would use the same <img src="https://latex.codecogs.com/png.latex?n"> as Test &amp; Roll and earn the same. So what is the real difference? <strong>Test &amp; Roll derives the right MDE from the economics</strong> (<img src="https://latex.codecogs.com/png.latex?N">, <img src="https://latex.codecogs.com/png.latex?%5Csigma">, <img src="https://latex.codecogs.com/png.latex?s">) instead of asking someone to guess it. A team that sizes by business relevance rather than by the prior can land anywhere on this curve, and most of the curve is below the optimum.</p>
+</section>
+<section id="the-decision-rule-matters-too-not-only-the-sample-size" class="level3">
+<h3 class="anchored" data-anchor-id="the-decision-rule-matters-too-not-only-the-sample-size">3. “The decision rule matters too, not only the sample size”</h3>
+<p>My table gives the hypothesis test a favor: after the test, it also deploys <em>whichever variant did better</em>. Real teams do not do that. They deploy <img src="https://latex.codecogs.com/png.latex?B"> only if the result is significant, and otherwise stay with control. I simulated that too:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 36%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rule after the test</th>
+<th style="text-align: right;"><img src="https://latex.codecogs.com/png.latex?n%20=%202%7B,%7D284"></th>
+<th style="text-align: right;"><img src="https://latex.codecogs.com/png.latex?n%20=%2018%7B,%7D468"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Deploy the variant with the higher mean</td>
+<td style="text-align: right;">69,536</td>
+<td style="text-align: right;">69,060</td>
+</tr>
+<tr class="even">
+<td>Deploy <img src="https://latex.codecogs.com/png.latex?B"> only if significant (one-sided, 5%), else <img src="https://latex.codecogs.com/png.latex?A"></td>
+<td style="text-align: right;">≈ 69,350</td>
+<td style="text-align: right;">≈ 69,040</td>
+</tr>
+<tr class="odd">
+<td>Deploy <img src="https://latex.codecogs.com/png.latex?B"> only if significant (two-sided, 5%), else <img src="https://latex.codecogs.com/png.latex?A"></td>
+<td style="text-align: right;">≈ 69,280</td>
+<td style="text-align: right;">≈ 69,030</td>
+</tr>
+</tbody>
+</table>
+<p>(Simulated, so read these to the nearest ten.) Two lessons. First, throwing away the better-looking variant because of a significance filter costs money at <em>any</em> sample size. Second, the sample-size effect (the columns) and the rule effect (the rows) are <strong>separate</strong>, and both are driven by the same underlying mistake: treating the experiment as a trial instead of an investment.</p>
+</section>
+</section>
+<section id="underpowered-and-optimal" class="level2">
+<h2 class="anchored" data-anchor-id="underpowered-and-optimal">Underpowered, and optimal</h2>
+<p>Here is the part that makes classically trained scientists uncomfortable. The Test &amp; Roll experiment has a standard error of 1.38 points on the difference. Its power to detect the 1.36-point effect at <img src="https://latex.codecogs.com/png.latex?%5Calpha%20=%200.05"> is <strong>16.5%</strong>. Its 80%-power MDE is 3.9 points. By any textbook standard it is a failed design.</p>
+<p>And it is the best design for this problem. Low power is not a bug here; it is a statement that the cheapest way to learn what matters is not the cheapest way to learn what is true. If your team often works in low-power environments (few units, noisy outcomes, short windows), this is good news: the objective in front of you may be one for which a small test is the correct one.</p>
+</section>
+<section id="how-sensitive-is-all-this" class="level2">
+<h2 class="anchored" data-anchor-id="how-sensitive-is-all-this">How sensitive is all this?</h2>
+<p>Honest answer: the optimum is flat, and the inputs matter less than they seem to.</p>
+<p><strong>It depends on <img src="https://latex.codecogs.com/png.latex?N"> and <img src="https://latex.codecogs.com/png.latex?%5Csigma"></strong>, as it should. Optimal <img src="https://latex.codecogs.com/png.latex?n%5E*"> per group (and its share of the audience) for <img src="https://latex.codecogs.com/png.latex?s%20=%200.466">:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Audience <img src="https://latex.codecogs.com/png.latex?N"></th>
+<th style="text-align: right;"><img src="https://latex.codecogs.com/png.latex?%5Csigma%20=%200.01"></th>
+<th style="text-align: right;"><img src="https://latex.codecogs.com/png.latex?%5Csigma%20=%200.03"></th>
+<th style="text-align: right;"><img src="https://latex.codecogs.com/png.latex?%5Csigma%20=%200.05"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10,000</td>
+<td style="text-align: right;">1,215 (24.3%)</td>
+<td style="text-align: right;">617 (12.3%)</td>
+<td style="text-align: right;">406 (8.1%)</td>
+</tr>
+<tr class="even">
+<td>100,000</td>
+<td style="text-align: right;">5,922 (11.8%)</td>
+<td style="text-align: right;">2,284 (4.6%)</td>
+<td style="text-align: right;">1,411 (2.8%)</td>
+</tr>
+<tr class="odd">
+<td>1,000,000</td>
+<td style="text-align: right;">21,749 (4.3%)</td>
+<td style="text-align: right;">7,595 (1.5%)</td>
+<td style="text-align: right;">4,600 (0.9%)</td>
+</tr>
+<tr class="even">
+<td>10,000,000</td>
+<td style="text-align: right;">72,142 (1.4%)</td>
+<td style="text-align: right;">24,405 (0.5%)</td>
+<td style="text-align: right;">14,686 (0.3%)</td>
+</tr>
+</tbody>
+</table>
+<p>When variants are similar (small <img src="https://latex.codecogs.com/png.latex?%5Csigma">), you need more data per group, as in the classic power calculation. When the audience is huge, the share of customers you test shrinks. The hypothesis test’s 18,468 per group is profit-optimal only for an audience of about <strong>5.75 million</strong> under this prior. For anything smaller, the classic test over-invests.</p>
+<p><strong>The curve is flat near the top.</strong> Using half or double the optimal <img src="https://latex.codecogs.com/png.latex?n"> costs about 35 conversions (0.05% of total). Using a quarter costs 134, and four times costs 171.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://rcontreras97.github.io/posts/test-and-roll/figures/profit-curve.png" class="img-fluid figure-img" alt="A curve that rises very steeply from zero, peaks at 69,536 conversions at 2,284 customers per group, then declines gently. The finite-population hypothesis test at 13,487 per group earns 69,225 and the classic hypothesis test at 18,468 earns 69,060."></p>
+<figcaption>Expected conversions as a function of the test size. The curve is steep on the left, nearly flat around the optimum, and declines slowly after it.</figcaption>
+</figure>
+</div>
+<p><strong>A wrong prior is cheap.</strong> If you design for <img src="https://latex.codecogs.com/png.latex?%5Csigma%20=%200.01"> and the truth is <img src="https://latex.codecogs.com/png.latex?0.03"> (3× too small), you lose about 74 conversions. If you design for <img src="https://latex.codecogs.com/png.latex?%5Csigma%20=%200.10"> (3.3× too large), you lose about 92. Compare that with the 476 you lose by using the hypothesis-test size. You need a <em>roughly right</em> prior, not a precise one.</p>
+</section>
+<section id="how-to-decide" class="level2">
+<h2 class="anchored" data-anchor-id="how-to-decide">How to decide</h2>
+<p>Start every initiative with one question: <strong>what will we do with the result?</strong></p>
+<div class="enlapractica box">
+<div class="box-title">
+Lean toward Test &amp; Roll when
+</div>
+<ul>
+<li>The result feeds a <strong>specific deployment choice</strong> (A vs B for a rollout), not a general claim.</li>
+<li>The number of affected units <img src="https://latex.codecogs.com/png.latex?N"> is <strong>limited and estimable</strong> (a seasonal promotion, a campaign, a flow you will redesign in six months).</li>
+<li>The metric <strong>captures the value</strong> you care about (profit, revenue, conversions).</li>
+<li>You have a <strong>credible prior</strong>, e.g., from past experiments, for how much variants usually differ.</li>
+<li>The decision is <strong>reversible</strong>.</li>
+</ul>
+</div>
+<div class="enlapractica box">
+<div class="box-title">
+Lean toward a hypothesis test when
+</div>
+<ul>
+<li>Others will <strong>build on the claim</strong> (next year’s strategy, a major rewrite, a result shared across teams).</li>
+<li>A wrong rollout is <strong>costly or hard to reverse</strong> (pricing changes, migrations, long-term contracts).</li>
+<li>There are <strong>guardrails</strong> (safety, legal, severe customer harm) where a small probability of a bad mistake is not for sale.</li>
+<li>You cannot defend any prior at all.</li>
+</ul>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Hypothesis test</th>
+<th>Test &amp; Roll</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Pros</strong></td>
+<td>Familiar to everyone. Explicit error control. No prior needed.</td>
+<td>Counts the cost of learning. Smaller, faster tests. Decision rule fixed before the test.</td>
+</tr>
+<tr class="even">
+<td><strong>Cons</strong></td>
+<td>Long tests. Blind to audience size <img src="https://latex.codecogs.com/png.latex?N">.</td>
+<td>Sensitive to <img src="https://latex.codecogs.com/png.latex?N">, <img src="https://latex.codecogs.com/png.latex?%5Csigma"> and the metric (though less than you might fear). Imprecise effect estimates. Picks the wrong variant more often.</td>
+</tr>
+</tbody>
+</table>
+<div class="errorcomun box">
+<div class="box-title">
+Common mistake: reading this as a license to peek
+</div>
+<p>“Smaller tests” and “no p-value” do not mean you can check the dashboard every morning and stop when your favorite variant pulls ahead. The stopping rule is still <strong>designed in advance</strong>: the rigor has moved from controlling error rates to committing, before the test, to an optimal <img src="https://latex.codecogs.com/png.latex?n"> and a decision rule. Peek and stop on a lucky streak and you break the math that made the design optimal.</p>
+</div>
+<div class="checklist box">
+<div class="box-title">
+Check before either design
+</div>
+<ul>
+<li><strong>Weekly patterns.</strong> Reaching <img src="https://latex.codecogs.com/png.latex?n"> on a Tuesday afternoon means you never saw a weekend. Run at least one full business cycle, even if you allocate less traffic to the test.</li>
+<li><strong>Delayed outcomes.</strong> If conversions, returns or churn take weeks, you cannot roll out until the test cohort has matured.</li>
+<li><strong>Interference and carryover.</strong> If today’s exposure changes tomorrow’s behavior, or treated users interact with control users, your estimate is biased under p-values and posteriors alike (a topic for a future chapter of the playbook).</li>
+<li><strong>Units.</strong> <img src="https://latex.codecogs.com/png.latex?n"> counts <em>independent randomization units</em>. If you randomize routes, days or stores, count those, not the customers inside them.</li>
+</ul>
+</div>
+</section>
+<section id="a-third-option-bandits" class="level2">
+<h2 class="anchored" data-anchor-id="a-third-option-bandits">A third option: bandits</h2>
+<p>Test &amp; Roll sits on a spectrum. Instead of a fixed 50/50 split followed by a switch, <strong>multi-armed bandits</strong> (Thompson sampling, UCB) shift traffic toward the better-looking variant <em>during</em> the test. They can squeeze out more value when traffic is high and feedback is fast, such as ad placement or headlines. They cost more engineering, and they struggle with delayed outcomes and strong weekly seasonality. In many business settings Test &amp; Roll is the sweet spot: most of the economic upside of adaptive learning, with the simplicity of a standard A/B test.</p>
+</section>
+<section id="where-this-goes-next" class="level2">
+<h2 class="anchored" data-anchor-id="where-this-goes-next">Where this goes next</h2>
+<ul>
+<li><strong>Priors from your own history.</strong> <img src="https://latex.codecogs.com/png.latex?%5Csigma"> is the most important input, and your past experiments are the best source for it. I’ll come back to this with empirical Bayes in the playbook.</li>
+<li><strong>Portfolios of ideas.</strong> When ideas are fat-tailed <span class="citation" data-cites="azevedo2020fat">(Azevedo et al. 2020)</span>, the right move is often to test <em>more</em> ideas with <em>smaller</em> samples. The playbook will have a chapter on portfolios of ideas.</li>
+<li><strong>Launch rules.</strong> A <img src="https://latex.codecogs.com/png.latex?p%20%3C%200.05"> threshold is a particular, and usually unexamined, choice of prior and launch cost. More on launch rules in the playbook.</li>
+<li><strong>The statistical-decision-theory view.</strong> <span class="citation" data-cites="manski2019treatment">Manski (2019)</span> and <span class="citation" data-cites="manski2016sufficient">Manski and Tetenov (2016)</span> make the general case that treatment choice should be judged by welfare, not by hypothesis tests.</li>
+</ul>
+<p>And, finally, a change in what we do for a living. For a long time experimentation teams were cast as gatekeepers: the people who say “no” because a test is not powered to 80% or a p-value landed at 0.08. I would rather we were decision partners, who sit down with the business <strong>before</strong> choosing a design, agree on what the objective is, and build the right statistical tool for it, just as Wald eventually did for Captain Schuyler.</p>
+<p>So before you open your power calculator for the next project, ask your team one question:</p>
+<blockquote class="blockquote">
+<p><strong>What decision will this experiment change, and what is it worth?</strong></p>
+</blockquote>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-azevedo2020fat" class="csl-entry">
+Azevedo, Eduardo M., Alex Deng, José Luis Montiel Olea, Justin Rao, and E. Glen Weyl. 2020. <span>“<span>A/B</span> Testing with Fat Tails.”</span> <em>Journal of Political Economy</em> 128 (12).
+</div>
+<div id="ref-feit2019test" class="csl-entry">
+Feit, Elea McDonnell, and Ron Berman. 2019. <span>“Test &amp; Roll: Profit-Maximizing <span>A/B</span> Tests.”</span> <em>Marketing Science</em> 38 (6): 1038–58.
+</div>
+<div id="ref-manski2019treatment" class="csl-entry">
+Manski, Charles F. 2019. <span>“Treatment Choice with Trial Data: Statistical Decision Theory Should Supplant Hypothesis Testing.”</span> <em>The American Statistician</em> 73 (S1): 296–304.
+</div>
+<div id="ref-manski2016sufficient" class="csl-entry">
+Manski, Charles F., and Aleksey Tetenov. 2016. <span>“Sufficient Trial Size to Inform Clinical Practice.”</span> <em>Proceedings of the National Academy of Sciences</em> 113 (38): 10518–23.
+</div>
+<div id="ref-wald1945sequential" class="csl-entry">
+Wald, Abraham. 1945. <span>“Sequential Tests of Statistical Hypotheses.”</span> <em>The Annals of Mathematical Statistics</em> 16 (2): 117–86.
+</div>
+<div id="ref-wallis1980statistical" class="csl-entry">
+Wallis, W. Allen. 1980. <span>“The Statistical Research Group, 1942–1945.”</span> <em>Journal of the American Statistical Association</em> 75 (370): 320–30.
+</div>
+</div></section></div> ]]></description>
+  <guid>https://rcontreras97.github.io/posts/test-and-roll/</guid>
+  <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>
