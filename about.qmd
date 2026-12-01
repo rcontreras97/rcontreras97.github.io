@@ -2,5 +2,12 @@
 title: "About"
 ---
 
-Raimundo Contreras does research in microeconomics and econometrics. He holds a BA and an MA in Economics from the Pontificia Universidad Católica de Chile.
+Hi, I'm Raimundo. I'm an economist interested in operations and innovation.
 
+I currently work at LATAM Airlines as Head of Applied Research and Applied Scientist. I design experiments for causal inference in projects related to flight operations, and I help bridge academia and industry to solve aviation problems.
+
+I'm also a part-time lecturer in Economics at the Pontificia Universidad Católica de Chile (PUC), where I earned my BA and MA in Economics.
+
+My own working projects are about the impact of technological innovation and experimentation.
+
+*Views expressed here are my own and do not represent those of my employer.*
