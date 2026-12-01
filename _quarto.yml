@@ -1,0 +1,29 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Experimentation from Scratch"
+  search: true
+  navbar:
+    left:
+      - text: "Blog"
+        href: index.qmd
+      - text: "About"
+        href: about.qmd
+  page-footer:
+    center: "© 2026 Raimundo Contreras"
+
+bibliography: referencias.bib
+
+filters:
+  - filters/boxes.lua
+
+format:
+  html:
+    theme:
+      light: [cosmo, theme.scss]
+      dark: [darkly, theme.scss, theme-dark.scss]
+    toc: true
+    code-copy: true
+    smooth-scroll: true

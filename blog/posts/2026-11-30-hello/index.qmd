@@ -1,0 +1,9 @@
+---
+title: "Why I am writing this in the open"
+date: 2026-11-30
+categories: [meta]
+description: "Placeholder for the first post."
+draft: true
+---
+
+*Placeholder: replace with your first post.*

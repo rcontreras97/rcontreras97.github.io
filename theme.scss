@@ -1,0 +1,22 @@
+/*-- scss:defaults --*/
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600&family=Libertinus+Serif:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap');
+$font-family-sans-serif: "Source Sans 3", system-ui, sans-serif;
+$font-family-monospace: "Inconsolata", monospace;
+$primary: #1f4e5f;
+$font-size-root: 17px;
+$link-color: #1f6f8b;
+
+/*-- scss:rules --*/
+main.content p, main.content li, main.content blockquote { font-family: "Libertinus Serif", Georgia, serif; font-size: 1.1rem; line-height: 1.65; }
+h1, h2, h3, .title { font-family: "Source Sans 3", sans-serif; font-weight: 700; }
+.box { border-left: 4px solid var(--c, #1f4e5f); background: color-mix(in srgb, var(--c, #1f4e5f) 8%, transparent); padding: .8rem 1.1rem; margin: 1.5rem 0; border-radius: 0 4px 4px 0; }
+.box > :last-child { margin-bottom: 0; }
+.box-title { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: var(--c, #1f4e5f); margin-bottom: .4rem; }
+.escena { --c: #6b5b95; } .ideaclave { --c: #1f6f8b; } .enlapractica { --c: #3a7d44; }
+.errorcomun { --c: #b23a48; } .historia { --c: #8a6d3b; } .checklist { --c: #2f6f6a; }
+.profundizar { --c: #55606e; } .enestecapitulo { --c: #1f4e5f; }
+.status { font-size: .75rem; font-weight: 600; padding: .15rem .55rem; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.status.pending-import { color: #3a7d44; } .status.next { color: #b06000; }
+.status.rewrite { color: #6b5b95; } .status.planned { color: #6c757d; }
+.hero { padding: .5rem 0 1rem; }
+.hero .lead { font-size: 1.4rem; }
