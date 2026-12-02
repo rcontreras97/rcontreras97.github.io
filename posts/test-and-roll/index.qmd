@@ -116,7 +116,7 @@ The optimal rule is: *deploy whichever variant did better in the test.* $S^*$ is
 With symmetric priors, the best decision rule doesn't depend on $n$, $N$ or $\sigma$. It is always "pick the one that looked better".
 :::
 
-One caveat, and it matters. This rule is the case of *equal ignorance*: both variants share the same prior. In practice that is often not true. The control is usually well measured, so its prior is much tighter than the prior of a new idea. Most new ideas do not beat control, so $B$'s prior mean may be lower. And launching $B$ may carry a fixed cost. In any of those cases the optimal rule becomes "deploy $B$ only if $\Delta$ is above some threshold $c$". A threshold comes back, but it comes from the prior and the costs, not from a significance level. I will come back to this when I write about launch rules.
+One caveat. This rule is the case of *equal ignorance*: both variants share the same prior. In practice that is often not true. The control is usually well measured, so its prior is much tighter than the prior of a new idea. Most new ideas do not beat control, so $B$'s prior mean may be lower. And launching $B$ may carry a fixed cost. In any of those cases the optimal rule becomes "deploy $B$ only if $\Delta$ is above some threshold $c$". A threshold comes back, but it comes from the prior and the costs, not from a significance level. I will come back to this when I write about launch rules.
 
 ### Step 2: how much is the signal worth? (profit with $S^*$)
 
