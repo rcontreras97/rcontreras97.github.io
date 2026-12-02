@@ -12,7 +12,7 @@
 <generator>quarto-1.11.9</generator>
 <lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
 <item>
-  <title>Test &amp; Roll: experimenting to decide</title>
+  <title>Test &amp; Roll: experimenting towards profit</title>
   <dc:creator>Raimundo Contreras</dc:creator>
   <link>https://rcontreras97.github.io/posts/test-and-roll/</link>
   <description><![CDATA[ 
@@ -41,14 +41,14 @@ In this post
 </section>
 <section id="one-experiment-two-questions" class="level2">
 <h2 class="anchored" data-anchor-id="one-experiment-two-questions">One experiment, two questions</h2>
-<p>Say your company expects <img src="https://latex.codecogs.com/png.latex?N%20=%20100%7B,%7D000"> checkout visits over the next few months, and the product team wants to test a new add-on offer (<img src="https://latex.codecogs.com/png.latex?B">) against the current checkout (<img src="https://latex.codecogs.com/png.latex?A">). How do you size this experiment? If you size it to be 80% powered, what are you really doing? It turns out that you are doing a hypothesis test and, you might be surprised, a hypothesis test answers a very specific question. That question might not be the one you are really looking for.</p>
+<p>Say your company expects <img src="https://latex.codecogs.com/png.latex?N%20=%20100%7B,%7D000"> checkout visits over the next few months, and the product team wants to test a new add-on offer (<img src="https://latex.codecogs.com/png.latex?B">) against the current checkout (<img src="https://latex.codecogs.com/png.latex?A">). How do you size this experiment? The textbook answer is to make it 80% powered. But stop for a second: what are you really doing when you do that? You are setting up a hypothesis test, and a hypothesis test answers a very specific question. You might be surprised to find that it is not the question you care about.</p>
 <p>Let’s think very deeply about what we actually want to solve! The company wants to know whether to ship or not, in order to maximize profit. Let’s actually try to model this first, before proposing any experiment.</p>
 <p>The company’s problem has two stages <span class="citation" data-cites="feit2019test">(Feit and Berman 2019)</span>:</p>
 <ol type="1">
 <li><strong>Test.</strong> Randomly split <img src="https://latex.codecogs.com/png.latex?2n"> customers, <img src="https://latex.codecogs.com/png.latex?n"> in <img src="https://latex.codecogs.com/png.latex?A"> and <img src="https://latex.codecogs.com/png.latex?n"> in <img src="https://latex.codecogs.com/png.latex?B">, and measure the outcome in each group.</li>
 <li><strong>Roll.</strong> Deploy one option to the remaining <img src="https://latex.codecogs.com/png.latex?N%20-%202n"> customers.</li>
 </ol>
-<p>You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal <img src="https://latex.codecogs.com/png.latex?%5CDelta"> in the result of the experiment. Let’s call that second choice <img src="https://latex.codecogs.com/png.latex?S">: a rule that takes the signal <img src="https://latex.codecogs.com/png.latex?%5CDelta"> and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to <em>maximize profit</em> with this product.</p>
+<p>You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal <img src="https://latex.codecogs.com/png.latex?%5Chat%5CDelta"> in the result of the experiment. Let’s call that second choice <img src="https://latex.codecogs.com/png.latex?S">: a rule that takes the signal <img src="https://latex.codecogs.com/png.latex?%5CDelta"> and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to <em>maximize profit</em> with this product.</p>
 <p>Let <img src="https://latex.codecogs.com/png.latex?%5Cmu_A"> and <img src="https://latex.codecogs.com/png.latex?%5Cmu_B"> be the (unknown) average profit per customer of each option. The profit of the firm is</p>
 <p><img src="https://latex.codecogs.com/png.latex?%0A%5CPi(n,%20S)%20%5C;=%5C;%20%5Cmathbb%7BE%7D%5CBig%5B%5C;%20%5Cunderbrace%7Bn%5C,%5Cmu_A%20+%20n%5C,%5Cmu_B%7D_%7B%5Ctext%7Bprofit%20during%20the%20test%20%7D%20(2n%20%5Ctext%7B%20customers%7D)%7D%20%5C;+%5C;%20%5Cunderbrace%7B(N%20-%202n)%5C,%5Cmu_%7BS(%5CDelta)%7D%7D_%7B%5Ctext%7Bprofit%20during%20the%20roll%20%7D%20(N%20-%202n%20%5Ctext%7B%20customers%7D)%7D%20%5C;%5CBig%5D,%0A"></p>
 <p>where <img src="https://latex.codecogs.com/png.latex?%5Cmu_%7BS(%5CDelta)%7D"> is the profit of whichever variant the rule <img src="https://latex.codecogs.com/png.latex?S"> picks after seeing <img src="https://latex.codecogs.com/png.latex?%5CDelta">. The expectation is over what we believe about <img src="https://latex.codecogs.com/png.latex?%5Cmu_A"> and <img src="https://latex.codecogs.com/png.latex?%5Cmu_B"> before the test, and over the noise in the data. So the firm solves</p>

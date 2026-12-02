@@ -10,7 +10,7 @@
 <meta name="dcterms.date" content="2026-12-01">
 <meta name="description" content="Why an experiment built to maximize profit should not be sized like one built to make a statement">
 
-<title>Test &amp; Roll: experimenting to decide – Experimentation from Scratch</title>
+<title>Test &amp; Roll: experimenting towards profit – Experimentation from Scratch</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -411,8 +411,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Test &amp; Roll: experimenting to decide</h1>
-<p class="subtitle lead">Experimenting in a company is not the same as experimenting for a paper</p>
+<h1 class="title">Test &amp; Roll: experimenting towards profit</h1>
 </div>
 
 <div>
@@ -466,14 +465,14 @@ In this post
 </section>
 <section id="one-experiment-two-questions" class="level2">
 <h2 class="anchored" data-anchor-id="one-experiment-two-questions">One experiment, two questions</h2>
-<p>Say your company expects <span class="math inline">\(N = 100{,}000\)</span> checkout visits over the next few months, and the product team wants to test a new add-on offer (<span class="math inline">\(B\)</span>) against the current checkout (<span class="math inline">\(A\)</span>). How do you size this experiment? If you size it to be 80% powered, what are you really doing? It turns out that you are doing a hypothesis test and, you might be surprised, a hypothesis test answers a very specific question. That question might not be the one you are really looking for.</p>
+<p>Say your company expects <span class="math inline">\(N = 100{,}000\)</span> checkout visits over the next few months, and the product team wants to test a new add-on offer (<span class="math inline">\(B\)</span>) against the current checkout (<span class="math inline">\(A\)</span>). How do you size this experiment? The textbook answer is to make it 80% powered. But stop for a second: what are you really doing when you do that? You are setting up a hypothesis test, and a hypothesis test answers a very specific question. You might be surprised to find that it is not the question you care about.</p>
 <p>Let’s think very deeply about what we actually want to solve! The company wants to know whether to ship or not, in order to maximize profit. Let’s actually try to model this first, before proposing any experiment.</p>
 <p>The company’s problem has two stages <span class="citation" data-cites="feit2019test">(<a href="#ref-feit2019test" role="doc-biblioref">Feit and Berman 2019</a>)</span>:</p>
 <ol type="1">
 <li><strong>Test.</strong> Randomly split <span class="math inline">\(2n\)</span> customers, <span class="math inline">\(n\)</span> in <span class="math inline">\(A\)</span> and <span class="math inline">\(n\)</span> in <span class="math inline">\(B\)</span>, and measure the outcome in each group.</li>
 <li><strong>Roll.</strong> Deploy one option to the remaining <span class="math inline">\(N - 2n\)</span> customers.</li>
 </ol>
-<p>You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal <span class="math inline">\(\Delta\)</span> in the result of the experiment. Let’s call that second choice <span class="math inline">\(S\)</span>: a rule that takes the signal <span class="math inline">\(\Delta\)</span> and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to <em>maximize profit</em> with this product.</p>
+<p>You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal <span class="math inline">\(\hat\Delta\)</span> in the result of the experiment. Let’s call that second choice <span class="math inline">\(S\)</span>: a rule that takes the signal <span class="math inline">\(\Delta\)</span> and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to <em>maximize profit</em> with this product.</p>
 <p>Let <span class="math inline">\(\mu_A\)</span> and <span class="math inline">\(\mu_B\)</span> be the (unknown) average profit per customer of each option. The profit of the firm is</p>
 <p><span class="math display">\[
 \Pi(n, S) \;=\; \mathbb{E}\Big[\; \underbrace{n\,\mu_A + n\,\mu_B}_{\text{profit during the test } (2n \text{ customers})} \;+\; \underbrace{(N - 2n)\,\mu_{S(\Delta)}}_{\text{profit during the roll } (N - 2n \text{ customers})} \;\Big],
