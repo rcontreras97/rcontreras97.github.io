@@ -34,7 +34,7 @@ The company's problem has two stages [@feit2019test]:
 1. **Test.** Randomly split $2n$ customers, $n$ in $A$ and $n$ in $B$, and measure the outcome in each group.
 2. **Roll.** Deploy one option to the remaining $N - 2n$ customers.
 
-You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal $\hat\Delta$ in the result of the experiment. Let's call that second choice $S$: a rule that takes the signal $\Delta$ and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to *maximize profit* with this product.
+You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal $\hat\Delta$ in the result of the experiment. Let's call that second choice $S$: a rule that takes the signal $\hat \Delta$ and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to *maximize profit* with this product.
 
 Let $\mu_A$ and $\mu_B$ be the (unknown) average profit per customer of each option. The profit of the firm is
 
