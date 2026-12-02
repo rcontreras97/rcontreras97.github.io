@@ -12,6 +12,10 @@ website:
         href: index.qmd
       - text: "About"
         href: about.qmd
+    right:
+      - icon: linkedin
+        href: https://www.linkedin.com/in/raimundo-contreras-883432193/
+        aria-label: LinkedIn
   page-footer:
     center: "© 2026 Raimundo Contreras"
 
