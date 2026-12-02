@@ -189,8 +189,10 @@ Take a website conversion setting, borrowed from @feit2019test:
 **The hypothesis test.** Take $\alpha = 0.05$, 80% power, and a minimum detectable effect of a 2% relative lift, $\delta = 0.0136$:
 
 $$
-n_{\text{HT}} = \frac{2\,(1.96 + 0.84)^2\, s^2}{\delta^2} \approx 18{,}468 \text{ per group.}
+n_{\text{HT}} = \frac{2\,(z_{0.975} + z_{0.80})^2\, s^2}{\delta^2} \approx 18{,}468 \text{ per group.}
 $$
+
+With the exact quantiles ($z_{0.975} \approx 1.960$, $z_{0.80} \approx 0.842$), this gives 18,468.
 
 Look at what is *missing* from this formula: $N$. With 100,000 visitors or 100 million, it asks for the same 18,468 per group. Here that is 36,936 customers, **37% of the whole audience**, split 50/50 between the two options.
 
@@ -216,7 +218,7 @@ Split everything that can go wrong into two buckets, measured against the oracle
 
 ![Conversions lost relative to an oracle, split into the cost of learning and the cost of wrong calls.](figures/regret-split.png){fig-alt="Horizontal stacked bars. Test and Roll loses 157 conversions: 77 from learning and 79 from wrong calls. Finite-population hypothesis test loses 467: 457 from learning and 11 from wrong calls. The hypothesis test loses 632: 625 from learning and 7 from wrong calls."}
 
-Read the figure from the bottom. The hypothesis test loses 632 conversions, and **99% of that is the cost of learning**. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test & Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence: at the optimum, the last pair of customers you add to the test has to cost exactly what it saves in expected mistakes, so the two sides end up the same order of magnitude. (The near-equality of 77 and 79 comes down to these particular parameters; the marginal balance does not.)
+Read the figure from the bottom. The hypothesis test loses 632 conversions, and **99% of that is the cost of learning**. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test & Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence. Plug $n^* \approx \frac{1}{2}\frac{s}{\sigma}\sqrt{N}$ into both costs and, for large audiences, each one becomes $s\sqrt{N/\pi}$: here, about 83 conversions. **At the optimum, you spend as much on learning as you lose to mistakes.**
 
 ::: {.ideaclave title="Key idea"}
 **Accuracy is not free.** Every extra customer you put in the test is a customer who gets the worse option half the time. Hypothesis testing prices that at zero; Test & Roll prices it at its true cost.
@@ -269,7 +271,7 @@ By the way, I got into this literature because I didn't know what to do with und
 | 1,000,000 | 21,749 (4.3%) | 7,595 (1.5%) | 4,600 (0.9%) |
 | 10,000,000 | 72,142 (1.4%) | 24,405 (0.5%) | 14,686 (0.3%) |
 
-When variants are similar (small $\sigma$), you need more data per group, as in the classic power calculation. When the audience is huge, the share of customers you test shrinks. The hypothesis test's 18,468 per group is profit-optimal only for an audience of about **5.75 million** under this prior. For anything smaller, the classic test over-invests.
+When variants are similar (small $\sigma$), you need more data per group, as in the classic power calculation. When the audience is huge, the share of customers you test shrinks. The hypothesis test's 18,468 per group is profit-optimal only for an audience of about **5.7 million** under this prior. For anything smaller, the classic test over-invests.
 
 **The curve is flat near the top.** Using half or double the optimal $n$ costs about 35 conversions (0.05% of total). Using a quarter costs 134, and four times costs 171.
 
