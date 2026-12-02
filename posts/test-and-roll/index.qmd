@@ -20,7 +20,7 @@ The textbook answer: fix the number of firings in advance (say, 1,000), fix two 
 
 Wallis took this to Captain Garret L. Schuyler, a Navy ordnance expert, who pushed back. An experienced officer, he said, would often see that one design was clearly better long before the 1,000 firings were done, so why keep firing? Wallis and Friedman could not turn that intuition into rigorous statistics. They passed the problem to Abraham Wald, and that conversation started *Sequential Analysis* [@wald1945sequential].
 
-This post is not about sequential analysis. It is about what the story teaches: **the statistical method has to match the goal**, and once it does, the right experiment can look nothing like the textbook one.
+This post is not about sequential analysis. It is about what the story teaches: **the statistical method has to match the context and its objectives**, and once it does, the right experiment can look nothing like the textbook one.
 
 I first came across this story in [QuantEcon's lecture on the Wald–Friedman problem](https://python.quantecon.org/wald_friedman.html#id11).
 
