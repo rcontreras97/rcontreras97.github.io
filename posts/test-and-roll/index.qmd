@@ -7,7 +7,7 @@ image: ASTARFOX.jpg
 ---
 
 ::: {.enestecapitulo title="In this post"}
-- Why a test designed to **make a statement** and a test designed to **make money** should not have the same size.
+- Why a test designed to **make a statement** and a test designed to **make profits** should not have the same size.
 - The Test & Roll rule.
 - When to use it, when to run a classic hypothesis test, and when to do neither.
 :::
