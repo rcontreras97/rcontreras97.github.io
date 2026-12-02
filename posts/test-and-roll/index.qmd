@@ -3,6 +3,7 @@ title: "Test & Roll: experimenting towards profit"
 description: "Why an experiment built to maximize profit should not be sized like one built to make a statement"
 author: "Raimundo Contreras"
 date: "2026-12-01"
+image: ASTARFOX.jpg
 ---
 
 ::: {.enestecapitulo title="In this post"}
