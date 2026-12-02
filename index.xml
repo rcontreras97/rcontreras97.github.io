@@ -250,7 +250,8 @@ font-style: inherit;">/</span> n))</span></code></pre></div></div>
 <li>Customer-level standard deviation <img src="https://latex.codecogs.com/png.latex?s%20=%20%5Csqrt%7B0.68%20%5Ctimes%200.32%7D%20%5Capprox%200.466">.</li>
 </ul>
 <p><strong>The hypothesis test.</strong> Take <img src="https://latex.codecogs.com/png.latex?%5Calpha%20=%200.05">, 80% power, and a minimum detectable effect of a 2% relative lift, <img src="https://latex.codecogs.com/png.latex?%5Cdelta%20=%200.0136">:</p>
-<p><img src="https://latex.codecogs.com/png.latex?%0An_%7B%5Ctext%7BHT%7D%7D%20=%20%5Cfrac%7B2%5C,(1.96%20+%200.84)%5E2%5C,%20s%5E2%7D%7B%5Cdelta%5E2%7D%20%5Capprox%2018%7B,%7D468%20%5Ctext%7B%20per%20group.%7D%0A"></p>
+<p><img src="https://latex.codecogs.com/png.latex?%0An_%7B%5Ctext%7BHT%7D%7D%20=%20%5Cfrac%7B2%5C,(z_%7B0.975%7D%20+%20z_%7B0.80%7D)%5E2%5C,%20s%5E2%7D%7B%5Cdelta%5E2%7D%20%5Capprox%2018%7B,%7D468%20%5Ctext%7B%20per%20group.%7D%0A"></p>
+<p>With the exact quantiles (<img src="https://latex.codecogs.com/png.latex?z_%7B0.975%7D%20%5Capprox%201.960">, <img src="https://latex.codecogs.com/png.latex?z_%7B0.80%7D%20%5Capprox%200.842">), this gives 18,468.</p>
 <p>Look at what is <em>missing</em> from this formula: <img src="https://latex.codecogs.com/png.latex?N">. With 100,000 visitors or 100 million, it asks for the same 18,468 per group. Here that is 36,936 customers, <strong>37% of the whole audience</strong>, split 50/50 between the two options.</p>
 <p><strong>Test &amp; Roll.</strong> The formula above gives <img src="https://latex.codecogs.com/png.latex?n%5E*%20=%202%7B,%7D284"> per group, 4.6% of the audience.</p>
 <table class="caption-top table">
@@ -322,7 +323,7 @@ font-style: inherit;">/</span> n))</span></code></pre></div></div>
 <figcaption>Conversions lost relative to an oracle, split into the cost of learning and the cost of wrong calls.</figcaption>
 </figure>
 </div>
-<p>Read the figure from the bottom. The hypothesis test loses 632 conversions, and <strong>99% of that is the cost of learning</strong>. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test &amp; Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence: at the optimum, the last pair of customers you add to the test has to cost exactly what it saves in expected mistakes, so the two sides end up the same order of magnitude. (The near-equality of 77 and 79 comes down to these particular parameters; the marginal balance does not.)</p>
+<p>Read the figure from the bottom. The hypothesis test loses 632 conversions, and <strong>99% of that is the cost of learning</strong>. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test &amp; Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence. Plug <img src="https://latex.codecogs.com/png.latex?n%5E*%20%5Capprox%20%5Cfrac%7B1%7D%7B2%7D%5Cfrac%7Bs%7D%7B%5Csigma%7D%5Csqrt%7BN%7D"> into both costs and, for large audiences, each one becomes <img src="https://latex.codecogs.com/png.latex?s%5Csqrt%7BN/%5Cpi%7D">: here, about 83 conversions. <strong>At the optimum, you spend as much on learning as you lose to mistakes.</strong></p>
 <div class="ideaclave box">
 <div class="box-title">
 Key idea
@@ -430,7 +431,7 @@ Key idea
 </tr>
 </tbody>
 </table>
-<p>When variants are similar (small <img src="https://latex.codecogs.com/png.latex?%5Csigma">), you need more data per group, as in the classic power calculation. When the audience is huge, the share of customers you test shrinks. The hypothesis test’s 18,468 per group is profit-optimal only for an audience of about <strong>5.75 million</strong> under this prior. For anything smaller, the classic test over-invests.</p>
+<p>When variants are similar (small <img src="https://latex.codecogs.com/png.latex?%5Csigma">), you need more data per group, as in the classic power calculation. When the audience is huge, the share of customers you test shrinks. The hypothesis test’s 18,468 per group is profit-optimal only for an audience of about <strong>5.7 million</strong> under this prior. For anything smaller, the classic test over-invests.</p>
 <p><strong>The curve is flat near the top.</strong> Using half or double the optimal <img src="https://latex.codecogs.com/png.latex?n"> costs about 35 conversions (0.05% of total). Using a quarter costs 134, and four times costs 171.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">

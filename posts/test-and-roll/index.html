@@ -105,9 +105,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-a1fb71b8230547e7dabc44bbeae25b4d.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-3320b4b32466d67df83a2a8a31465116.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-332ee73c3e6617cc689f460d2a18abb7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-3320b4b32466d67df83a2a8a31465116.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-13c431ccbcbd9d058fe42cc6b4dd4a19.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-bb9617836aa942a89ba5a4d3706379fb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-13c431ccbcbd9d058fe42cc6b4dd4a19.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -633,8 +633,9 @@ Going deeper: the ceiling, the error rate and the code
 </ul>
 <p><strong>The hypothesis test.</strong> Take <span class="math inline">\(\alpha = 0.05\)</span>, 80% power, and a minimum detectable effect of a 2% relative lift, <span class="math inline">\(\delta = 0.0136\)</span>:</p>
 <p><span class="math display">\[
-n_{\text{HT}} = \frac{2\,(1.96 + 0.84)^2\, s^2}{\delta^2} \approx 18{,}468 \text{ per group.}
+n_{\text{HT}} = \frac{2\,(z_{0.975} + z_{0.80})^2\, s^2}{\delta^2} \approx 18{,}468 \text{ per group.}
 \]</span></p>
+<p>With the exact quantiles (<span class="math inline">\(z_{0.975} \approx 1.960\)</span>, <span class="math inline">\(z_{0.80} \approx 0.842\)</span>), this gives 18,468.</p>
 <p>Look at what is <em>missing</em> from this formula: <span class="math inline">\(N\)</span>. With 100,000 visitors or 100 million, it asks for the same 18,468 per group. Here that is 36,936 customers, <strong>37% of the whole audience</strong>, split 50/50 between the two options.</p>
 <p><strong>Test &amp; Roll.</strong> The formula above gives <span class="math inline">\(n^* = 2{,}284\)</span> per group, 4.6% of the audience.</p>
 <table class="caption-top table">
@@ -706,7 +707,7 @@ n_{\text{HT}} = \frac{2\,(1.96 + 0.84)^2\, s^2}{\delta^2} \approx 18{,}468 \text
 <figcaption>Conversions lost relative to an oracle, split into the cost of learning and the cost of wrong calls.</figcaption>
 </figure>
 </div>
-<p>Read the figure from the bottom. The hypothesis test loses 632 conversions, and <strong>99% of that is the cost of learning</strong>. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test &amp; Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence: at the optimum, the last pair of customers you add to the test has to cost exactly what it saves in expected mistakes, so the two sides end up the same order of magnitude. (The near-equality of 77 and 79 comes down to these particular parameters; the marginal balance does not.)</p>
+<p>Read the figure from the bottom. The hypothesis test loses 632 conversions, and <strong>99% of that is the cost of learning</strong>. It buys a very low error rate, and it pays for it by sending 18,000 customers to the inferior option during the test. Test &amp; Roll loses only 157, split almost evenly between the two buckets. That is not a coincidence. Plug <span class="math inline">\(n^* \approx \frac{1}{2}\frac{s}{\sigma}\sqrt{N}\)</span> into both costs and, for large audiences, each one becomes <span class="math inline">\(s\sqrt{N/\pi}\)</span>: here, about 83 conversions. <strong>At the optimum, you spend as much on learning as you lose to mistakes.</strong></p>
 <div class="ideaclave box">
 <div class="box-title">
 Key idea
@@ -814,7 +815,7 @@ Key idea
 </tr>
 </tbody>
 </table>
-<p>When variants are similar (small <span class="math inline">\(\sigma\)</span>), you need more data per group, as in the classic power calculation. When the audience is huge, the share of customers you test shrinks. The hypothesis test’s 18,468 per group is profit-optimal only for an audience of about <strong>5.75 million</strong> under this prior. For anything smaller, the classic test over-invests.</p>
+<p>When variants are similar (small <span class="math inline">\(\sigma\)</span>), you need more data per group, as in the classic power calculation. When the audience is huge, the share of customers you test shrinks. The hypothesis test’s 18,468 per group is profit-optimal only for an audience of about <strong>5.7 million</strong> under this prior. For anything smaller, the classic test over-invests.</p>
 <p><strong>The curve is flat near the top.</strong> Using half or double the optimal <span class="math inline">\(n\)</span> costs about 35 conversions (0.05% of total). Using a quarter costs 134, and four times costs 171.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
