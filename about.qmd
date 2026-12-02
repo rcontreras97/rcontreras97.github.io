@@ -4,7 +4,7 @@ title: "About"
 
 Hi! I'm Raimundo. I'm an economist interested in operations and innovation.
 
-I currently work at LATAM Airlines as Head of Applied Research and Applied Scientist. I work on causal inference in areas such as flight operations and revenue management, among others, and I help bridge academia and industry to solve aviation problems.
+I run experiments for a living. My work is on causal inference across many different areas, such as operations, pricing and revenue management, and on helping bridge academia and industry to solve real business problems.
 
 I'm also a part-time lecturer in Economics at the Pontificia Universidad Católica de Chile (PUC), where I earned my BA and MA in Economics. I teach the Machine Learning for Economists course.
 
