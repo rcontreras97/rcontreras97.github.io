@@ -105,9 +105,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-a1fb71b8230547e7dabc44bbeae25b4d.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-3320b4b32466d67df83a2a8a31465116.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-332ee73c3e6617cc689f460d2a18abb7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-3320b4b32466d67df83a2a8a31465116.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-13c431ccbcbd9d058fe42cc6b4dd4a19.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-bb9617836aa942a89ba5a4d3706379fb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-13c431ccbcbd9d058fe42cc6b4dd4a19.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -573,7 +573,7 @@ Key idea
 </div>
 <p>With symmetric priors, the best decision rule doesn’t depend on <span class="math inline">\(n\)</span>, <span class="math inline">\(N\)</span> or <span class="math inline">\(\sigma\)</span>. It is always “pick the one that looked better”.</p>
 </div>
-<p>One caveat, and it matters. This rule is the case of <em>equal ignorance</em>: both variants share the same prior. In practice that is often not true. The control is usually well measured, so its prior is much tighter than the prior of a new idea. Most new ideas do not beat control, so <span class="math inline">\(B\)</span>’s prior mean may be lower. And launching <span class="math inline">\(B\)</span> may carry a fixed cost. In any of those cases the optimal rule becomes “deploy <span class="math inline">\(B\)</span> only if <span class="math inline">\(\Delta\)</span> is above some threshold <span class="math inline">\(c\)</span>”. A threshold comes back, but it comes from the prior and the costs, not from a significance level. I will come back to this when I write about launch rules.</p>
+<p>One caveat. This rule is the case of <em>equal ignorance</em>: both variants share the same prior. In practice that is often not true. The control is usually well measured, so its prior is much tighter than the prior of a new idea. Most new ideas do not beat control, so <span class="math inline">\(B\)</span>’s prior mean may be lower. And launching <span class="math inline">\(B\)</span> may carry a fixed cost. In any of those cases the optimal rule becomes “deploy <span class="math inline">\(B\)</span> only if <span class="math inline">\(\Delta\)</span> is above some threshold <span class="math inline">\(c\)</span>”. A threshold comes back, but it comes from the prior and the costs, not from a significance level. I will come back to this when I write about launch rules.</p>
 </section>
 <section id="step-2-how-much-is-the-signal-worth-profit-with-s" class="level3">
 <h3 class="anchored" data-anchor-id="step-2-how-much-is-the-signal-worth-profit-with-s">Step 2: how much is the signal worth? (profit with <span class="math inline">\(S^*\)</span>)</h3>
