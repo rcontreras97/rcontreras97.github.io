@@ -1,6 +1,5 @@
 ---
-title: "Test & Roll: experimenting to decide"
-subtitle: "Experimenting in a company is not the same as experimenting for a paper"
+title: "Test & Roll: experimenting towards profit"
 description: "Why an experiment built to maximize profit should not be sized like one built to make a statement"
 author: "Raimundo Contreras"
 date: "2026-12-01"
@@ -26,7 +25,7 @@ BTW: I originally saw this story on [QuantEcon](https://python.quantecon.org/wal
 
 ## One experiment, two questions
 
-Say your company expects $N = 100{,}000$ checkout visits over the next few months, and the product team wants to test a new add-on offer ($B$) against the current checkout ($A$). How do you size this experiment? If you size it to be 80% powered, what are you really doing? It turns out that you are doing a hypothesis test and, you might be surprised, a hypothesis test answers a very specific question. That question might not be the one you are really looking for.
+Say your company expects $N = 100{,}000$ checkout visits over the next few months, and the product team wants to test a new add-on offer ($B$) against the current checkout ($A$). How do you size this experiment? The textbook answer is to make it 80% powered. But stop for a second: what are you really doing when you do that? You are setting up a hypothesis test, and a hypothesis test answers a very specific question. You might be surprised to find that it is not the question you care about.
 
 Let's think very deeply about what we actually want to solve! The company wants to know whether to ship or not, in order to maximize profit. Let's actually try to model this first, before proposing any experiment.
 
@@ -35,7 +34,7 @@ The company's problem has two stages [@feit2019test]:
 1. **Test.** Randomly split $2n$ customers, $n$ in $A$ and $n$ in $B$, and measure the outcome in each group.
 2. **Roll.** Deploy one option to the remaining $N - 2n$ customers.
 
-You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal $\Delta$ in the result of the experiment. Let's call that second choice $S$: a rule that takes the signal $\Delta$ and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to *maximize profit* with this product.
+You have to choose two things: how many observations to use in the experiment, and what to do if you see a signal $\hat\Delta$ in the result of the experiment. Let's call that second choice $S$: a rule that takes the signal $\Delta$ and tells you which variant to deploy. Of course, the signal you get depends on how many observations you assign. We do this to *maximize profit* with this product.
 
 Let $\mu_A$ and $\mu_B$ be the (unknown) average profit per customer of each option. The profit of the firm is
 
