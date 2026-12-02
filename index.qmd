@@ -6,7 +6,7 @@ listing:
   contents: posts
   type: default
   sort: "date desc"
-  fields: [date, title, description]
+  fields: [image, date, title, description]
   categories: false
   feed: true
 ---
