@@ -3,7 +3,7 @@ title: "Scaling Experimentation, Part 1: Don't Estimate What You Don't Need"
 description: "Fixed effects, double demeaning and Mundlak: how to get the same estimate and standard error without estimating thousands of parameters you don't need."
 author: "Raimundo Contreras"
 date: "2026-12-17"
-image: figures/double-demeaning-steps.png
+image: figures/thumbnail.png
 ---
 
 ::: {.enestecapitulo title="In this post"}
