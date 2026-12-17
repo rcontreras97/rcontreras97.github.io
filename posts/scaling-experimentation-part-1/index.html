@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Raimundo Contreras">
+<meta name="dcterms.date" content="2026-12-17">
+<meta name="description" content="Fixed effects, double demeaning and Mundlak: how to get the same estimate and standard error without estimating thousands of parameters you don’t need.">
+
+<title>Scaling Experimentation, Part 1: Don’t Estimate What You Don’t Need – Experimentation from Scratch</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-a1fb71b8230547e7dabc44bbeae25b4d.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-f48e45d85db06438f95ec66de4629c8b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-a1fb71b8230547e7dabc44bbeae25b4d.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-13c431ccbcbd9d058fe42cc6b4dd4a19.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-bb9617836aa942a89ba5a4d3706379fb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-13c431ccbcbd9d058fe42cc6b4dd4a19.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Experimentation from Scratch</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/raimundo-contreras-883432193/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#one-coefficient-a-lot-of-rows" id="toc-one-coefficient-a-lot-of-rows" class="nav-link active" data-scroll-target="#one-coefficient-a-lot-of-rows">One coefficient, a lot of rows</a></li>
+  <li><a href="#wait-why-do-i-need-fixed-effects-in-an-experiment" id="toc-wait-why-do-i-need-fixed-effects-in-an-experiment" class="nav-link" data-scroll-target="#wait-why-do-i-need-fixed-effects-in-an-experiment">Wait, why do I need fixed effects in an experiment?</a></li>
+  <li><a href="#the-dummy-explosion" id="toc-the-dummy-explosion" class="nav-link" data-scroll-target="#the-dummy-explosion">The dummy explosion</a></li>
+  <li><a href="#remove-the-variation-not-the-coefficients" id="toc-remove-the-variation-not-the-coefficients" class="nav-link" data-scroll-target="#remove-the-variation-not-the-coefficients">Remove the variation, not the coefficients</a>
+  <ul class="collapse">
+  <li><a href="#double-demeaning" id="toc-double-demeaning" class="nav-link" data-scroll-target="#double-demeaning">Double demeaning</a></li>
+  <li><a href="#mundlak-same-answer-different-story" id="toc-mundlak-same-answer-different-story" class="nav-link" data-scroll-target="#mundlak-same-answer-different-story">Mundlak: same answer, different story</a></li>
+  </ul></li>
+  <li><a href="#three-roads-one-number" id="toc-three-roads-one-number" class="nav-link" data-scroll-target="#three-roads-one-number">Three roads, one number</a>
+  <ul class="collapse">
+  <li><a href="#the-fine-print-on-standard-errors" id="toc-the-fine-print-on-standard-errors" class="nav-link" data-scroll-target="#the-fine-print-on-standard-errors">The fine print on standard errors</a></li>
+  <li><a href="#where-the-equivalence-breaks" id="toc-where-the-equivalence-breaks" class="nav-link" data-scroll-target="#where-the-equivalence-breaks">Where the equivalence breaks</a></li>
+  </ul></li>
+  <li><a href="#enter-pyfixest" id="toc-enter-pyfixest" class="nav-link" data-scroll-target="#enter-pyfixest">Enter PyFixest</a></li>
+  <li><a href="#so-are-we-done" id="toc-so-are-we-done" class="nav-link" data-scroll-target="#so-are-we-done">So, are we done?</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Scaling Experimentation, Part 1: Don’t Estimate What You Don’t Need</h1>
+</div>
+
+<div>
+  <div class="description">
+    Fixed effects, double demeaning and Mundlak: how to get the same estimate and standard error without estimating thousands of parameters you don’t need.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Raimundo Contreras </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 17, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="enestecapitulo box">
+<div class="box-title">
+In this post
+</div>
+<ul>
+<li>Why a two-way fixed effects regression written with dummies asks the computer for thousands of parameters we don’t need.</li>
+<li>How the Frisch–Waugh–Lovell theorem lets us <strong>remove</strong> the fixed effects instead of <strong>estimating</strong> them: double demeaning and Mundlak.</li>
+<li>A benchmark of time and memory, and what is still left to optimize (Part 2).</li>
+</ul>
+</div>
+<p>When I started working on experimentation, I thought the job was going to be all about identification. Which design should we use? Should we randomize users or cities? Do we need fixed effects? How should we cluster the standard errors? A big part of the job <em>is</em> that. Getting the design right is probably the most important thing you will do.</p>
+<p>But sooner or later, you run into something else: constraints. The regression that took two seconds on a sample now takes twenty minutes on the full data. Or it doesn’t finish at all, because the server ran out of memory. And this is not a one-time problem. A company that experiments for real wants to run hundreds, or even thousands, of experiments, each one estimated again and again while it is live, for every metric and every segment. That is a lot of computation, and a lot of data sitting in RAM at the same time, on servers the whole team is sharing. So at some point you have to stop and think: what am I actually asking the computer to do? And do I really need all of it? I found out that this is also econometrics. Not the fanciest kind, but a very useful one.</p>
+<p>Let me show you what I mean with an example. Say you have a panel of 100,000 users, observed every day for a year. You randomized a new feature, and you want its effect on some outcome. Users are very different from each other, and some days are weird for everyone (a holiday, a bug, a marketing campaign), so you do the classic thing: a two-way fixed effects regression, with one fixed effect per user and one per day. If you write it the textbook way, with dummies, how many parameters are you estimating? One for the treatment… plus 100,000 user dummies, plus 364 day dummies. <strong>More than 100,000 parameters, to get one number.</strong> And the design matrix behind it would be huge.</p>
+<p>Here is the thing: we don’t care about any of those extra 100,364 numbers! We only want the treatment effect and its standard error. So the question of this post is very simple:</p>
+<p><strong>Can we get exactly the same estimate, and exactly the same standard error, without estimating all those parameters?</strong></p>
+<p>Spoiler: yes, we can. And the answer has been hiding in the classic textbook examples all along, in a result called the Frisch–Waugh–Lovell theorem <span class="citation" data-cites="frisch1933partial lovell1963seasonal">(<a href="#ref-frisch1933partial" role="doc-biblioref">Frisch and Waugh 1933</a>; <a href="#ref-lovell1963seasonal" role="doc-biblioref">Lovell 1963</a>)</span>. It is one of those things we all have some intuition about, but never really appreciate until we actually need it. In this post I will go through it step by step: why we need the fixed effects in the first place, why we don’t actually need to estimate them, and a couple of tricks to get rid of them. Then we will check, with code, that all the roads give the same number.</p>
+<p>This is the first of two posts about scaling experimentation. This one is about the econometrics: how to estimate less. The second one is about the computer: once we estimate less, how do we stop moving so much data around?</p>
+<!-- When Part 2 is out, link it here. -->
+<section id="one-coefficient-a-lot-of-rows" class="level2">
+<h2 class="anchored" data-anchor-id="one-coefficient-a-lot-of-rows">One coefficient, a lot of rows</h2>
+<p>Picture a grocery delivery company testing a new order-batching algorithm in its dark stores. Half of the stores get the new algorithm from a given day on; the other half keep the old one. The outcome is minutes per delivery, observed every day for every store. The model everybody writes on the whiteboard is the classic two-way fixed effects (TWFE) regression:</p>
+<p><span class="math display">\[
+Y_{it} = \tau D_{it} + \beta X_{it} + \alpha_i + \lambda_t + \varepsilon_{it}
+\]</span></p>
+<p>Store <span class="math inline">\(i\)</span>, day <span class="math inline">\(t\)</span>. The store effect <span class="math inline">\(\alpha_i\)</span> absorbs everything that is permanently different about a store (the one next to the stadium is always slower). The day effect <span class="math inline">\(\lambda_t\)</span> absorbs everything that hits all stores at once (it rained on Tuesday, everybody was late). <span class="math inline">\(X_{it}\)</span> is some covariate, say the number of riders on shift. And <span class="math inline">\(\tau\)</span> is what we care about: the effect of the new algorithm.</p>
+<p>Notice the asymmetry. <strong>We want one number.</strong> Two, if you count <span class="math inline">\(\beta\)</span>. But the dataset is not small at all: thousands of stores times hundreds of days, times every metric and every experiment, and you are quickly in the tens or hundreds of millions of rows. The causal question is tiny; the computational problem is not.</p>
+</section>
+<section id="wait-why-do-i-need-fixed-effects-in-an-experiment" class="level2">
+<h2 class="anchored" data-anchor-id="wait-why-do-i-need-fixed-effects-in-an-experiment">Wait, why do I need fixed effects in an experiment?</h2>
+<p>Fair question. The assignment is random, so a simple comparison should do, right? Not quite. Notice that the treatment only switches on in the second half of the period. So <span class="math inline">\(D_{it}\)</span> is correlated with <em>time</em>: if deliveries get slower toward the end of the month for reasons that have nothing to do with the algorithm, a naive regression will blame (or credit) the algorithm. And the covariate <span class="math inline">\(X_{it}\)</span> is correlated with the store: big stores have more riders and are also slower. Ignore that, and <span class="math inline">\(\hat\beta\)</span> will be biased.</p>
+<p>In the small simulation I use below, the true effect is <span class="math inline">\(-1.5\)</span> minutes and the true <span class="math inline">\(\beta\)</span> is <span class="math inline">\(0.8\)</span>. Pooled OLS, without fixed effects, gives <span class="math inline">\(\hat\tau = -1.99\)</span> and <span class="math inline">\(\hat\beta = 2.12\)</span>. With two-way fixed effects: <span class="math inline">\(\hat\tau = -1.55\)</span> and <span class="math inline">\(\hat\beta = 0.80\)</span>. So yes, we need them. The question is how to compute them without wasting a lot of computing power.</p>
+</section>
+<section id="the-dummy-explosion" class="level2">
+<h2 class="anchored" data-anchor-id="the-dummy-explosion">The dummy explosion</h2>
+<p>The literal way to run that regression is the one from the textbook: create one dummy column per store and one per day, and give everything to OLS. With 50,000 stores and 2,000 days, that means <strong>more than 52,000 columns</strong> and 100 million rows. Stored as a regular (dense) matrix, that would take tens of terabytes. A smarter implementation would store only the non-zero entries (each row has just a few ones), and a big enough server could probably solve it. But it would spend a lot of time and memory on 52,000 coefficients that, as we will see, we don’t need.</p>
+<p>You don’t even need to go that far to feel the pain. I ran a small benchmark (more on it below). With only 1,000 stores and 50 days, 50,000 rows, a toy, the regression with dummies took <strong>6.7 seconds</strong> and needed <strong>1.8 GB</strong> of extra memory, for a dataset that weighs 1.6 MB. The same regression with absorbed fixed effects (more on that in a minute) took <strong>0.03 seconds</strong> and about 14 MB. Same number, roughly 200 times faster and 100 times less memory. The next size up (100,000 rows) would probably have needed more memory than my 7 GB machine has, so I stopped the dummies there.</p>
+<p>Notice that <strong>we don’t care about any of those 52,000 coefficients.</strong> They are what we call nuisance parameters. We would be paying to estimate things we are going to throw away.</p>
+</section>
+<section id="remove-the-variation-not-the-coefficients" class="level2">
+<h2 class="anchored" data-anchor-id="remove-the-variation-not-the-coefficients">Remove the variation, not the coefficients</h2>
+<p>The way out is an old friend from your first econometrics course: the Frisch–Waugh–Lovell (FWL) theorem. It says that if you only want the coefficients on <span class="math inline">\(D\)</span> and <span class="math inline">\(X\)</span>, you can first <em>remove</em> from every variable the part explained by the fixed effects, and then run a small regression on what is left. You get exactly the same <span class="math inline">\(\hat\tau\)</span> and <span class="math inline">\(\hat\beta\)</span> as the full regression with all the dummies.</p>
+<p>So the fixed effects are not something you have to <em>estimate</em>. They are something you have to <em>remove</em>. And removing is much cheaper than estimating.</p>
+<section id="double-demeaning" class="level3">
+<h3 class="anchored" data-anchor-id="double-demeaning">Double demeaning</h3>
+<p>In a balanced panel (every store observed every day), removing both store and day effects has a closed form, the <strong>double demeaning</strong>:</p>
+<p><span class="math display">\[
+\tilde V_{it} = V_{it} - \bar V_i - \bar V_t + \bar V
+\]</span></p>
+<p>Subtract the store mean, subtract the day mean, and add back the grand mean (because you subtracted it twice). Do it for <span class="math inline">\(Y\)</span>, <span class="math inline">\(D\)</span> and <span class="math inline">\(X\)</span>, and run OLS of <span class="math inline">\(\tilde Y\)</span> on <span class="math inline">\(\tilde D\)</span> and <span class="math inline">\(\tilde X\)</span>, without a constant. That’s it.</p>
+<p>Let me do it by hand once, because it is much less mysterious than it sounds. Two stores, two days, some variable <span class="math inline">\(V\)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Day 1</th>
+<th>Day 2</th>
+<th>Store mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Store A</td>
+<td>10</td>
+<td>14</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>Store B</td>
+<td>20</td>
+<td>22</td>
+<td>21</td>
+</tr>
+<tr class="odd">
+<td><strong>Day mean</strong></td>
+<td>15</td>
+<td>18</td>
+<td><strong>16.5</strong></td>
+</tr>
+</tbody>
+</table>
+<p>For store A on day 1: <span class="math inline">\(10 - 12 - 15 + 16.5 = -0.5\)</span>. Do the four cells and you get:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Day 1</th>
+<th>Day 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Store A</td>
+<td><span class="math inline">\(-0.5\)</span></td>
+<td><span class="math inline">\(+0.5\)</span></td>
+</tr>
+<tr class="even">
+<td>Store B</td>
+<td><span class="math inline">\(+0.5\)</span></td>
+<td><span class="math inline">\(-0.5\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Every row and every column now averages zero. Store B being “always slower” is gone. Day 2 being “worse for everyone” is gone. What survives is only how each store deviated from the common daily pattern, and <strong>that</strong> is the variation that identifies <span class="math inline">\(\tau\)</span>.</p>
+<p>It is easier to see with more stores. The figure below takes a small simulated experiment (12 stores, 30 days, a true effect of <span class="math inline">\(-2\)</span> minutes) and applies the two steps one at a time.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/double-demeaning-steps.png" class="img-fluid figure-img" alt="Three line charts of minutes per delivery for 12 stores over 30 days, treated stores in blue and control stores in orange. Left: raw data, stores at very different levels and all trending down together, with a drop for treated stores at day 16. Middle: after subtracting each store's mean, levels are aligned but the common downward trend remains. Right: after also subtracting each day's mean, the common trend is gone; treated stores sit about 0.5 above zero before day 16 and 0.5 below after, control stores mirror them, so the gap between groups changes by about -2 minutes."></p>
+<figcaption>Double demeaning, one step at a time.</figcaption>
+</figure>
+</div>
+<p>In the first panel, it is hard to see anything: stores sit at very different levels, and everybody goes up and down with the same daily shocks. Subtracting each store’s mean lines them up, but the common shocks are still there (second panel). Subtracting each day’s mean removes them too (third panel), and now the only thing left is the treatment: the treated stores go from above the common pattern to below it, and the control stores do the opposite. The gap between the two groups changes by about <span class="math inline">\(-2\)</span> minutes, which is exactly the effect we put in the simulation. Notice that the control stores seem to “jump” up after day 16, even though nothing happened to them. That’s because each day’s mean mixes treated and control stores: once the treated stores drop, the day mean drops too, and the control stores now look above it. What matters for <span class="math inline">\(\hat\tau\)</span> is the change in the gap between the groups, not the level of each line.</p>
+<p>Notice what we needed to compute this: a mean per store, a mean per day, and one grand mean. Fifty thousand stores and two thousand days means 52,001 numbers, not a 100-million-by-52,000 matrix.</p>
+</section>
+<section id="mundlak-same-answer-different-story" class="level3">
+<h3 class="anchored" data-anchor-id="mundlak-same-answer-different-story">Mundlak: same answer, different story</h3>
+<p>There is a third way to get the same number, and I like it because it tells a nice story about what the fixed effects are doing. <span class="citation" data-cites="mundlak1978pooling">Mundlak (<a href="#ref-mundlak1978pooling" role="doc-biblioref">1978</a>)</span> showed that instead of one dummy per store, you can add <strong>the store average of each time-varying regressor</strong>:</p>
+<p><span class="math display">\[
+Y_{it} = \tau D_{it} + \beta X_{it} + \theta_D \bar D_i + \theta_X \bar X_i + \lambda_t + u_{it}
+\]</span></p>
+<p>Read it like this. The original <span class="math inline">\(D_{it}\)</span> and <span class="math inline">\(X_{it}\)</span> carry the day-to-day changes inside each store. The means <span class="math inline">\(\bar D_i\)</span> and <span class="math inline">\(\bar X_i\)</span> describe what each store looks like <em>on average</em>: how much of the period it was treated, how many riders it usually has. Those means soak up whatever correlation there is between that profile and the store’s permanent effect <span class="math inline">\(\alpha_i\)</span>. Instead of 50,000 store dummies, you add one column per regressor. Two columns.</p>
+<p>A bonus for the econometricians: <span class="math inline">\(\theta\)</span> is not just a nuisance. It measures how different the between-store and within-store relationships are, so testing <span class="math inline">\(\theta = 0\)</span> is essentially a Hausman test of whether a random-effects model would have been fine.</p>
+<p>Two things to keep in consideration:</p>
+<ul>
+<li><strong>The means must be complete.</strong> If <span class="math inline">\(X\)</span> varies over time, you need <span class="math inline">\(\bar X_i\)</span>, not only <span class="math inline">\(\bar D_i\)</span>. Forget one and <span class="math inline">\(\hat\beta\)</span> (and possibly <span class="math inline">\(\hat\tau\)</span>) is biased, because part of the correlation between <span class="math inline">\(X\)</span> and the store effect is left uncontrolled.</li>
+<li><strong>“Average by unit” means over all periods, for every unit.</strong> Not by treatment group, not only for the control group. “Controls” in “complete means of the controls” means <em>covariates</em>, not control-group observations. It’s an easy confusion to make.</li>
+</ul>
+<p>And why not add the day means <span class="math inline">\(\bar D_t\)</span> and <span class="math inline">\(\bar X_t\)</span> too? Because we keep the day fixed effects <span class="math inline">\(\lambda_t\)</span>, and anything that is constant within a day is already absorbed by them. Adding day means would be redundant (perfectly collinear, actually).</p>
+</section>
+</section>
+<section id="three-roads-one-number" class="level2">
+<h2 class="anchored" data-anchor-id="three-roads-one-number">Three roads, one number</h2>
+<p>Let me show you that this is not hand-waving. Here is the full simulation: 300 stores, 30 days, the four ways of estimating the same TWFE model, all with standard errors clustered by store.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np, pandas <span class="im">as</span> pd, pyfixest <span class="im">as</span> pf</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>S, T <span class="op">=</span> <span class="dv">300</span>, <span class="dv">30</span>                                   <span class="co"># stores, days</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>store <span class="op">=</span> np.repeat(np.arange(S), T)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>day <span class="op">=</span> np.tile(np.arange(T), S)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>alpha <span class="op">=</span> rng.normal(<span class="dv">0</span>, <span class="dv">3</span>, S)[store]               <span class="co"># permanent store differences</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>lam <span class="op">=</span> rng.normal(<span class="dv">0</span>, <span class="dv">2</span>, T)[day]                   <span class="co"># shocks common to all stores</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>treated <span class="op">=</span> (rng.random(S) <span class="op">&lt;</span> <span class="fl">0.5</span>)[store]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> (treated <span class="op">&amp;</span> (day <span class="op">&gt;=</span> T <span class="op">//</span> <span class="dv">2</span>)).astype(<span class="bu">float</span>)    <span class="co"># new algorithm from mid-period on</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> alpha <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="dv">1</span>, S <span class="op">*</span> T)        <span class="co"># covariate correlated with the store effect</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="dv">20</span> <span class="op">+</span> alpha <span class="op">+</span> lam <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> d <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> x <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="dv">1</span>, S <span class="op">*</span> T)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(<span class="bu">dict</span>(store<span class="op">=</span>store, day<span class="op">=</span>day, y<span class="op">=</span>y, d<span class="op">=</span>d, x<span class="op">=</span>x))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>ssc <span class="op">=</span> pf.ssc(k_adj<span class="op">=</span><span class="va">False</span>, G_adj<span class="op">=</span><span class="va">False</span>)           <span class="co"># same SE convention for every method</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>vc <span class="op">=</span> {<span class="st">"CRV1"</span>: <span class="st">"store"</span>}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Literal dummies</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>m1 <span class="op">=</span> pf.feols(<span class="st">"y ~ d + x + C(store) + C(day)"</span>, data<span class="op">=</span>df, vcov<span class="op">=</span>vc, ssc<span class="op">=</span>ssc)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Absorbed fixed effects</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>m2 <span class="op">=</span> pf.feols(<span class="st">"y ~ d + x | store + day"</span>, data<span class="op">=</span>df, vcov<span class="op">=</span>vc, ssc<span class="op">=</span>ssc)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Double demeaning by hand</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>dm <span class="op">=</span> df.copy()</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v <span class="kw">in</span> [<span class="st">"y"</span>, <span class="st">"d"</span>, <span class="st">"x"</span>]:</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    dm[v] <span class="op">=</span> (df[v] <span class="op">-</span> df.groupby(<span class="st">"store"</span>)[v].transform(<span class="st">"mean"</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>                   <span class="op">-</span> df.groupby(<span class="st">"day"</span>)[v].transform(<span class="st">"mean"</span>) <span class="op">+</span> df[v].mean())</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>m3 <span class="op">=</span> pf.feols(<span class="st">"y ~ -1 + d + x"</span>, data<span class="op">=</span>dm, vcov<span class="op">=</span>vc, ssc<span class="op">=</span>ssc)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Mundlak: complete store means + day fixed effects</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v <span class="kw">in</span> [<span class="st">"d"</span>, <span class="st">"x"</span>]:</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    df[<span class="ss">f"</span><span class="sc">{</span>v<span class="sc">}</span><span class="ss">_bar"</span>] <span class="op">=</span> df.groupby(<span class="st">"store"</span>)[v].transform(<span class="st">"mean"</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>m4 <span class="op">=</span> pf.feols(<span class="st">"y ~ d + x + d_bar + x_bar | day"</span>, data<span class="op">=</span>df, vcov<span class="op">=</span>vc, ssc<span class="op">=</span>ssc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>And the result:</p>
+<pre><code>dummies        tau = -1.547533   se = 0.041591
+absorbed       tau = -1.547533   se = 0.041591
+double demean  tau = -1.547533   se = 0.041591
+mundlak        tau = -1.547533   se = 0.041591</code></pre>
+<p>Same point estimate. Same clustered standard error. To the sixth decimal. <strong>Not approximately: exactly.</strong></p>
+<section id="the-fine-print-on-standard-errors" class="level3">
+<h3 class="anchored" data-anchor-id="the-fine-print-on-standard-errors">The fine print on standard errors</h3>
+<p>Now, see that <code>ssc=...</code> line? I put it there on purpose. If you remove it and let PyFixest use its default small-sample corrections, the four standard errors become:</p>
+<pre><code>dummies        se = 0.042446
+absorbed       se = 0.041733
+mundlak        se = 0.041737
+double demean  se = 0.041663</code></pre>
+<p>Four different numbers for the same model! Nothing is wrong. The small-sample corrections depend on how many parameters the software <em>thinks</em> you estimated, and each representation counts differently: the dummy regression sees 332 coefficients, the demeaned one sees 2, and the absorbed one tries to account for the fixed effects it removed. The underlying estimator is the same; the convention is not.</p>
+<p>The lesson: <strong>when you validate a faster method against a trusted one, align the covariance convention first.</strong> Otherwise you will spend an afternoon hunting a bug that does not exist. (Ask me how I know.)</p>
+</section>
+<section id="where-the-equivalence-breaks" class="level3">
+<h3 class="anchored" data-anchor-id="where-the-equivalence-breaks">Where the equivalence breaks</h3>
+<p>All of this is exact in a comfortable world: balanced panel, equal weights, linear model, same sample, complete Mundlak means, same covariance convention. Step outside, and you need to recheck:</p>
+<ul>
+<li><strong>Unbalanced panels</strong> (a store closes for a week, missing data): the simple double-demeaning formula no longer removes both effects. You need to iterate, or use software that does.</li>
+<li><strong>Weights:</strong> the means have to be weighted means, consistently everywhere.</li>
+<li><strong>Staggered adoption with heterogeneous effects:</strong> this is not a computational issue but an identification one. TWFE can give you a weird weighted average of effects, sometimes with negative weights, and no clever computation fixes that. That’s a topic for another post.</li>
+</ul>
+<p>Equivalence of representations says that three computations give the same number. It does <strong>not</strong> say the number means what you want it to mean. The design still matters.</p>
+</section>
+</section>
+<section id="enter-pyfixest" class="level2">
+<h2 class="anchored" data-anchor-id="enter-pyfixest">Enter PyFixest</h2>
+<p>You don’t need to code any of this by hand. <a href="https://github.com/py-econometrics/pyfixest">PyFixest</a>, the Python port of R’s beloved <code>fixest</code> <span class="citation" data-cites="berge2018efficient">(<a href="#ref-berge2018efficient" role="doc-biblioref">Bergé 2018</a>)</span>, does it for you:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pyfixest <span class="im">as</span> pf</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> pf.feols(<span class="st">"minutes ~ new_algo + riders | store + day"</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>               data<span class="op">=</span>df, vcov<span class="op">=</span>{<span class="st">"CRV1"</span>: <span class="st">"store"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The part after the <code>|</code> names the fixed-effect dimensions, not 52,000 columns. PyFixest absorbs them with an iterative projection (alternating demeaning until convergence), so it also works when the panel is unbalanced, where my double-demeaning formula breaks. It handles several fixed-effect dimensions, interactions, multiple outcomes at once, and a menu of covariance estimators that has been tested by many people much more patient than me.</p>
+<p>How much does this buy us? I simulated balanced panels of 50 days, with more and more stores, from 5,000 rows up to 10 million, and estimated the same model with the four methods. Each run happened in a fresh process, three times, and I measured the time and the extra memory each estimation needed on top of the data. All four methods returned the same estimate and the same standard error at every size.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/benchmark-time-memory.png" class="img-fluid figure-img" alt="Two log-log line charts against the number of rows, from 5 thousand to 10 million. Left, time: the dummy regression climbs steeply to 6.7 seconds at 50 thousand rows, where it stops; PyFixest, Mundlak and double demeaning stay below 0.1 seconds up to 250 thousand rows and reach 2.4 to 4.1 seconds at 10 million rows, with PyFixest at 3.2 seconds. Right, extra memory: the dummy regression reaches 1.8 GB at 50 thousand rows for 1.6 MB of data; the other three grow in parallel to the size of the data, staying about 6 to 11 times above it, reaching 1.9 to 3.7 GB at 10 million rows."></p>
+<figcaption>Time and memory of the four methods as the panel grows.</figcaption>
+</figure>
+</div>
+<p>Look at the left panel. The dummy regression explodes: every time you add stores, you add rows <em>and</em> columns, so the cost grows much faster than the data. The other three methods grow in a straight line with the data: PyFixest estimated the 10-million-row panel in <strong>3.2 seconds</strong>. The dummy regression needed 6.7 seconds for a panel 200 times smaller.</p>
+<p>To be honest, in a perfectly balanced panel my hand-rolled double demeaning was a bit faster than PyFixest (2.4 seconds at 10 million rows) and used a bit less memory. That’s expected: I wrote a formula that only works in one special case, while PyFixest solves the general problem. If you are starting an experimentation program, <strong>PyFixest is the right default</strong>: one formula, any panel, correct inference, and much faster than the textbook regression. In my toy example, going from dummies to PyFixest made the regression about 200 times faster, and it cost one character, the <code>|</code>.</p>
+</section>
+<section id="so-are-we-done" class="level2">
+<h2 class="anchored" data-anchor-id="so-are-we-done">So, are we done?</h2>
+<p>Look at what we achieved. The target never changed: one coefficient and its standard error. But we went from estimating 52,000 parameters we did not care about to estimating two. That is the econometric road: <strong>represent the same problem in a way that does not ask the computer for things you don’t need.</strong></p>
+<p>But notice what we did <em>not</em> remove. Go back to the right panel of the benchmark. The dashed line is the size of the data itself. Every method sits well above it: at 10 million rows the data weighs 320 MB, and on top of that PyFixest needed about 2.3 GB more, Mundlak about 3.7 GB and double demeaning about 1.9 GB. That’s between 6 and 11 times the data. To call <code>pf.feols</code>, the rows have to be loaded into a pandas DataFrame, in RAM, and while the estimator works it creates means, demeaned copies of every variable and residuals, each of them as long as the data. We stopped asking for thousands of columns. We are still asking for every row, several times over.</p>
+<p>When you run one experiment, you will probably not notice. When you run hundreds, every day, you will. That is the systems road: who should do this work, and where should the data live while it happens? That’s Part 2.</p>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-berge2018efficient" class="csl-entry" role="listitem">
+Bergé, Laurent. 2018. <em>Efficient Estimation of Maximum Likelihood Models with Multiple Fixed-Effects: The <span>R</span> Package <span>FENmlm</span></em>. CREA Discussion Paper Nos. 2018-13. CREA, University of Luxembourg.
+</div>
+<div id="ref-frisch1933partial" class="csl-entry" role="listitem">
+Frisch, Ragnar, and Frederick V. Waugh. 1933. <span>“Partial Time Regressions as Compared with Individual Trends.”</span> <em>Econometrica</em> 1 (4): 387–401.
+</div>
+<div id="ref-lovell1963seasonal" class="csl-entry" role="listitem">
+Lovell, Michael C. 1963. <span>“Seasonal Adjustment of Economic Time Series and Multiple Regression Analysis.”</span> <em>Journal of the American Statistical Association</em> 58 (304): 993–1010.
+</div>
+<div id="ref-mundlak1978pooling" class="csl-entry" role="listitem">
+Mundlak, Yair. 1978. <span>“On the Pooling of Time Series and Cross Section Data.”</span> <em>Econometrica</em> 46 (1): 69–85.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rcontreras97\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Raimundo Contreras</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

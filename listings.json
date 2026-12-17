@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/scaling-experimentation-part-1/index.html",
       "/posts/introduction/index.html",
       "/posts/test-and-roll/index.html"
     ]
